@@ -52,3 +52,6 @@ fabric.properties
 
 # the aws version of the hibernate config, has the rds password in it
 hibernate.cfg.aws.xml
+
+# has my omdb api key in it
+omdb.properties
