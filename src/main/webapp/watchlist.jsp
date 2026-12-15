@@ -15,18 +15,22 @@
       <a href="index.html">Discover</a>
       <a href="watchlist">Watchlist</a>
     </nav>
+    <form action="logOut" method="post"><button>Log out</button></form>
   </header>
   <main class="wrap">
     <h1>Watchlist</h1>
-    <%-- same cards as the mockup but these ones come from the database, ViewWatchlist sends the entries --%>
+    <p>Signed in as account ${user.id} · <c:out value="${user.username}"/></p>
     <p>${entries.size()} saved movies</p>
+    <c:if test="${empty entries}">
+      <p>Your watchlist is empty. <a href="index.html">Browse movies</a></p>
+    </c:if>
     <div class="cards">
       <c:forEach var="entry" items="${entries}">
         <article>
           <div class="poster" aria-hidden="true">Example</div>
           <div class="body">
             <h3><c:out value="${entry.movie.title}"/></h3>
-            <p>${entry.movie.releaseYear} · saved by <c:out value="${entry.user.username}"/></p>
+            <p>${entry.movie.releaseYear}</p>
             <p>${entry.watched ? 'Watched' : 'Not watched yet'}</p>
           </div>
         </article>

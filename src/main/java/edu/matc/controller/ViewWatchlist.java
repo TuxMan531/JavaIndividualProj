@@ -1,5 +1,6 @@
 package edu.matc.controller;
 
+import edu.matc.entity.User;
 import edu.matc.entity.WatchlistEntry;
 import edu.matc.persistence.GenericDao;
 
@@ -9,9 +10,10 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 import java.io.IOException;
 
-/** gets the watchlist entries out of the database and sends them to the watchlist page */
+/** gets the signed in user's watchlist entries out of the database and sends them to the watchlist page */
 @WebServlet(
         urlPatterns = {"/watchlist"}
 )
@@ -19,8 +21,22 @@ import java.io.IOException;
 public class ViewWatchlist extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        // use the user id from the session so changing the url can't switch accounts
+        HttpSession session = req.getSession(false);
+        User user = null;
+        if (session != null && session.getAttribute("userId") != null) {
+            GenericDao<User> userDao = new GenericDao<>(User.class);
+            user = userDao.getById((int) session.getAttribute("userId"));
+        }
+        if (user == null) {
+            resp.sendRedirect(req.getContextPath() + "/logIn");
+            return;
+        }
+
         GenericDao<WatchlistEntry> dao = new GenericDao<>(WatchlistEntry.class);
-        req.setAttribute("entries", dao.getAll()); // everybody's entries for now, just the signed in user's once log in works
+        req.setAttribute("user", user);
+        req.setAttribute("entries", dao.getByPropertyEqual("user", user));
+        resp.setHeader("Cache-Control", "no-store");
 
         RequestDispatcher dispatcher = req.getRequestDispatcher("/watchlist.jsp");
         dispatcher.forward(req, resp);

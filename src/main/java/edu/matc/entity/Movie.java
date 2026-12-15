@@ -5,7 +5,7 @@ import org.hibernate.annotations.GenericGenerator;
 import jakarta.persistence.*;
 import java.util.Objects;
 
-/** one release of a movie, the year is what tells apart movies w/ the same title such as very creativly nammed dune and dune */
+/** one movie release, the year tells dune (1984) and dune (2021) apart */
 @Entity(name = "Movie")
 @Table(name = "movie")
 public class Movie {

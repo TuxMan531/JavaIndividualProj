@@ -5,7 +5,7 @@ import org.hibernate.annotations.GenericGenerator;
 import jakarta.persistence.*;
 import java.util.Objects;
 
-/** one movie saved on one user's watchlist, and wether they've watched it yet */
+/** one movie saved on one user's watchlist, and whether they've watched it yet */
 @Entity(name = "WatchlistEntry")
 @Table(name = "watchlist_entry")
 public class WatchlistEntry {
@@ -14,7 +14,7 @@ public class WatchlistEntry {
     @GenericGenerator(name = "native", strategy = "native")
     private int id;
 
-    @ManyToOne // a user can have lots of entries, maybe unlimited? idk if it should or shouldn't be but ill leave it like this
+    @ManyToOne // a user can have multiple watchlist entries
     @JoinColumn(name = "user_id")
     private User user;
 

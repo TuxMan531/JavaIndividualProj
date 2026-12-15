@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * one dao for every entity so i dont have to write a new one for each table
  * based on the GenericDao from the week 5 course video
- * @param <T> the type of enitity this dao works with
+ * @param <T> the type of entity this dao works with
  */
 public class GenericDao<T> {
 
@@ -53,7 +53,7 @@ public class GenericDao<T> {
 
     /**
      * gets the entities where a property equals a value
-     * ex getByPropertyEqual("user", user) for one persons watchlist
+     * ex getByPropertyEqual("user", user) for one person's watchlist
      * @param propertyName the entity field to search by, the java name not the column name
      * @param value the value to match
      * @return the matching entities
@@ -106,7 +106,7 @@ public class GenericDao<T> {
     public void delete(T entity) {
         try (Session session = getSession()) {
             Transaction transaction = session.beginTransaction();
-            T entityToDelete = session.merge(entity); // merge first, hibernate wont remove a detached entity
+            T entityToDelete = session.merge(entity); // merge first, hibernate won't remove a detached entity
             Object id = session.getIdentifier(entityToDelete);
             session.remove(entityToDelete);
             transaction.commit();
