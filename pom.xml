@@ -98,6 +98,19 @@
       <artifactId>mysql-connector-java</artifactId>
       <version>${mysql-version}</version>
     </dependency>
+    <!-- jersey for the movie service -->
+    <dependency>
+      <groupId>org.glassfish.jersey.containers</groupId>
+      <artifactId>jersey-container-servlet</artifactId>
+      <version>${jersey-version}</version>
+      <!-- the service only returns json, jersey's xml provider needs the old javax jaxb classes -->
+      <exclusions>
+        <exclusion>
+          <groupId>org.glassfish.jersey.media</groupId>
+          <artifactId>jersey-media-jaxb</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
     <!-- jersey calls the movie api -->
     <dependency>
       <groupId>org.glassfish.jersey.core</groupId>
