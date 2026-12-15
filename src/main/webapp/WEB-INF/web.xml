@@ -3,4 +3,13 @@
          xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_3_1.xsd"
          version="3.1">
   <display-name>Movie Hunter</display-name>
+
+  <!-- nobody is allowed to open a jsp by its own url, a servlet forwarding to one still works -->
+  <security-constraint>
+    <web-resource-collection>
+      <web-resource-name>jsp pages</web-resource-name>
+      <url-pattern>*.jsp</url-pattern>
+    </web-resource-collection>
+    <auth-constraint/>
+  </security-constraint>
 </web-app>
