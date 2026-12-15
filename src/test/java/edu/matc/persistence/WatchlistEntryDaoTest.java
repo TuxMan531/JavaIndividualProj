@@ -79,7 +79,7 @@ class WatchlistEntryDaoTest {
         assertThrows(ConstraintViolationException.class, () -> dao.insert(duplicateEntry));
     }
 
-    /** verifies the rejected duplicate dosen't mess with the user's watchlist */
+    /** verifies the rejected duplicate doesn't mess with the user's watchlist */
     @Test
     void keepsOneEntryAfterDuplicateSave() {
         User user = userDao.getById(1);
@@ -88,7 +88,7 @@ class WatchlistEntryDaoTest {
         assertEquals(2, dao.getByPropertyEqual("user", user).size()); // still 2
     }
 
-    /** verifies an entry can be marked as watched and it persits */
+    /** verifies an entry can be marked as watched and it persists */
     @Test
     void marksEntryWatched() {
         WatchlistEntry entryToUpdate = dao.getById(1);
@@ -144,7 +144,7 @@ class WatchlistEntryDaoTest {
         assertNotNull(dao.getById(3));
     }
 
-    /** verifies removing an entry dosen't delete the user or the movie too */
+    /** verifies removing an entry doesn't delete the user or the movie too */
     @Test
     void removingKeepsUserAndMovie() {
         dao.delete(dao.getById(1));
