@@ -31,15 +31,18 @@ public class ApplicationStartup extends HttpServlet implements PropertiesLoader 
     public void init() throws ServletException {
         super.init();
         Properties properties = new Properties();
-        try {
-            properties = loadProperties("/cognito.properties");
-        } catch (IOException | NullPointerException e) {
-            logger.error("Cannot load cognito.properties, only the environment variables will be used");
+        if (getClass().getResource("/cognito.properties") != null) {
+            try {
+                properties = loadProperties("/cognito.properties");
+            } catch (IOException e) {
+                logger.error("Cannot read cognito.properties", e);
+            }
         }
 
         // use the beanstalk settings on aws and cognito.properties locally
         for (String setting : SETTINGS) {
-            String value = System.getenv("COGNITO_" + setting.toUpperCase().replace('.', '_'));
+            String name = "COGNITO_" + setting.toUpperCase().replace('.', '_');
+            String value = System.getProperty(name, System.getenv(name));
             if (value != null) {
                 properties.setProperty(setting, value);
             }

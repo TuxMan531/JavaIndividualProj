@@ -23,7 +23,18 @@ public class SessionFactoryProvider {
     public static void createSessionFactory() {
 
         // Create registry
-        registry = new StandardServiceRegistryBuilder().configure().build();
+        StandardServiceRegistryBuilder builder = new StandardServiceRegistryBuilder().configure();
+
+        // beanstalk supplies the database settings on aws, locally use hibernate.cfg.xml
+        String host = System.getProperty("RDS_HOSTNAME", System.getenv("RDS_HOSTNAME"));
+        if (host != null) {
+            String port = System.getProperty("RDS_PORT", System.getenv("RDS_PORT"));
+            builder.applySetting("hibernate.connection.url", "jdbc:mysql://" + host + ":" + port
+                    + "/movie_hunter?serverTimezone=UTC");
+            builder.applySetting("hibernate.connection.username", System.getProperty("RDS_USERNAME", System.getenv("RDS_USERNAME")));
+            builder.applySetting("hibernate.connection.password", System.getProperty("RDS_PASSWORD", System.getenv("RDS_PASSWORD")));
+        }
+        registry = builder.build();
 
         // Create MetadataSources
         MetadataSources sources = new MetadataSources(registry);
