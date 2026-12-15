@@ -55,3 +55,6 @@ hibernate.cfg.aws.xml
 
 # has my omdb api key in it
 omdb.properties
+
+# has my cognito client secret in it
+cognito.properties
