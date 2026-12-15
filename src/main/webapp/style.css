@@ -18,17 +18,11 @@ article { max-width: 320px; border: 1px solid #aaa; }
 .carousel p:target, .carousel:not(:has(:target)) p:first-child { display: flex; }
 summary, label { cursor: pointer; }
 
-/* set of cards does discover and the moive example and watchlist */
-#results, #watchlist, .dune, .empty, .remove-label, .watched { display: none; }
-#results:target, #watchlist:target, #results:target ~ .cards .dune { display: block; }
+/* reuse the same cards for discover and the dune search */
+#results, .dune { display: none; }
+#results:target, #results:target ~ .cards .dune { display: block; }
 main:has(h1:target:not(#discover)) :is(#discover, .demo-note, .browse),
-#results:target ~ .cards .featured,
-#watchlist:target ~ .cards article:not(:has(.saved:checked)) { display: none; }
-#watchlist:target ~ .cards article:has(.saved:checked),
-#watchlist:target ~ .cards .watched,
-main:not(:has(.saved:checked)) #watchlist:target ~ .empty { display: block; }
-.saved:checked ~ .save-label { display: none; }
-.saved:checked ~ .remove-label { display: inline; }
+#results:target ~ .cards .featured { display: none; }
 
 @media (max-width: 680px) {
   .search { width: 100%; margin: 0; }
