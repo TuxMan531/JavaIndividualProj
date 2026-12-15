@@ -1,33 +1,60 @@
-# movie hunter user stories
+# Movie Hunter user stories
+## 1. Search by title
 
-all five stories are part of the mvp. they should work on a phone or laptop.
+As a viewer, I want to search by a movie's title so that I can find a movie even if the title, or part of the title, is all I remember.
 
-## 1. search for a movie
+I can see when a search is running and if nothing matches, I can edit my search, If the search fails, I can try again without retyping the title.
 
-I want to type a movie title on the home page and see what comes up.
+## 2. Tell two releases apart
 
-while I wait, I can tell the search is still running. if nothing matches, I can change the title right there. if the search fails, I can try again with the title I already typed.
+As a viewer, I want to compare movies with the same title so that I can pick the version im looking for.
 
-## 2. pick the right movie
+Each result shows the title and year, plus a poster and short description when available. I can tell *Dune (1984)* from *Dune (2021)* even if a poster is missing.
 
-if a friend recommends the 1984 version of *dune*, I want to tell it apart from the 2021 version.
+## 3. Create an account
 
-each result shows the title and year, plus a poster and short description if they’re available. I can save the version I want right from the results, even if the poster is missing.
+As a new viewer, I want to create an account so that I have a watchlist of my own.
 
-## 3. keep my watchlist private
+I can sign up through Cognito, confirm my account and return to the site.
 
-I want my own account so I can come back to my list later.
+## 4. Sign in
 
-I can create an account and sign in. only I can see my list, change it, or remove movies from it.
+As a returning viewer, I want to sign in so that I can view the movies I saved.
 
-## 4. save a movie for later
+If I open Watchlist while signed out, I get redirected to sign in first, If sign-in fails, I can try again.
 
-when I find something I want to watch, I want to save it before I forget the title.
+## 5. Reset my password
 
-when I click save, I can see that the movie was added. if I click twice, it only shows up once. if I sign out and come back, the version I picked is still there.
+As a viewer who forgot my password, I want to reset it so that I can get back into my account so I don't lose my watchlist.
 
-## 5. update my watchlist
+I can request a code from the sign in page, enter it with a new password and sign in again.
 
-after I watch a movie, I want to mark it as watched. if I lose interest in one, I want to take it off my list.
+## 6. Save a movie
 
-when I refresh the page, the movie is still marked as watched. if someone else saved the same movie, removing it from my list leaves it on theirs.
+As a signed in viewer, I want to save a movie from the results so that I don't have to look it up again.
+
+The result shows when it's saved. Clicking twice only adds it once, and saving *Dune (1984)* only saves that movie and not the 2021 version example.
+
+## 7. View my private watchlist
+
+As a signed in viewer, I want to open my own watchlist so that I can see what I saved on my last visit.
+
+Only I can see or change my entries when im signed in to my account.
+
+## 8. Mark a movie as watched
+
+As a signed in viewer, I want to mark a movie as watched so that I can tell which movies I still have left to watch and which ones I've watched already
+
+The watched status stays the same when I refresh the page, and after signing out and back into my account.
+
+## 9. Remove a movie
+
+As a signed in viewer, I want to remove a movie from my watchlist so that I can take off movies I'm no longer interested in watching.
+
+Removing it from my list, removes it from my list, and this persists across refreshes and if i were to sign out and back in.
+
+## 10. Sign out
+
+As a viewer on a shared computer, I want to sign out so that the next person can't open my watchlist, or view anything I've marked as watched.
+
+After signing out I return to the home page, opening Watchlist again requires signing in.
