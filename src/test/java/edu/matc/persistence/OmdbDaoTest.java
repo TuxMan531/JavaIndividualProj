@@ -2,7 +2,8 @@ package edu.matc.persistence;
 
 import edu.matc.omdb.SearchItem;
 import edu.matc.omdb.SearchResults;
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -10,12 +11,16 @@ import static org.junit.jupiter.api.Assertions.*;
 /** calls omdb so these tests need a key in omdb.properties */
 class OmdbDaoTest {
 
-    OmdbDao dao;
+    private static OmdbDao dao;
 
-    /** new dao FOR EACH test */
-    @BeforeEach
-    void setUp() {
+    @BeforeAll
+    static void setUp() {
         dao = new OmdbDao();
+    }
+
+    @AfterAll
+    static void tearDown() {
+        dao.close();
     }
 
     /** verifies the search finds both the 1984 and 2021 versions of dune */

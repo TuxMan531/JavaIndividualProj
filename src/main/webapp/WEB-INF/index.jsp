@@ -1,18 +1,10 @@
+<%@page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8"%>
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Movie Hunter</title>
-  <link rel="stylesheet" href="style.css">
-</head>
+<%@include file="/WEB-INF/head.jspf"%>
 <body>
   <header class="wrap">
-    <a class="brand" href="#discover">Movie Hunter</a>
-    <nav aria-label="Main navigation">
-      <a href="#discover">Discover</a>
-      <a href="watchlist">Watchlist</a>
-    </nav>
+    <%@include file="/WEB-INF/navigation.jspf"%>
     <div class="search" role="search">
       <input type="search" value="Dune" readonly aria-label="Example search for Dune">
       <a href="#results">Search</a> </div>

@@ -15,9 +15,21 @@ import java.io.IOException;
 import java.util.Properties;
 
 /** searches for movies w the omdb api, https://www.omdbapi.com */
-public class OmdbDao implements PropertiesLoader {
+public class OmdbDao implements PropertiesLoader, AutoCloseable {
+    private static final String OMDB_URL = "https://www.omdbapi.com/";
 
     private final Logger logger = LogManager.getLogger(this.getClass());
+
+    private final Client client = ClientBuilder.newClient();
+    private final ObjectMapper mapper = new ObjectMapper();
+    private final WebTarget movies;
+
+    /** the title is the only thing that changes between searches */
+    public OmdbDao() {
+        movies = client.target(OMDB_URL)
+                .queryParam("apikey", getApiKey())
+                .queryParam("type", "movie");
+    }
 
     /**
      * searches omdb for movies by title
@@ -25,14 +37,9 @@ public class OmdbDao implements PropertiesLoader {
      * @return the search results, or null if the response couldn't be read
      */
     public SearchResults searchByTitle(String title) {
-        Client client = ClientBuilder.newClient();
-        WebTarget target = client.target("https://www.omdbapi.com/")
-                .queryParam("apikey", getApiKey())
-                .queryParam("type", "movie") // just movies, no series or games
-                .queryParam("s", title);
+        WebTarget target = movies.queryParam("s", title);
         String response = target.request(MediaType.APPLICATION_JSON).get(String.class);
 
-        ObjectMapper mapper = new ObjectMapper();
         SearchResults results = null;
         try {
             results = mapper.readValue(response, SearchResults.class);
@@ -43,6 +50,11 @@ public class OmdbDao implements PropertiesLoader {
         return results;
     }
 
+    @Override
+    public void close() {
+        client.close();
+    }
+
     /**
      * reads the api key from omdb.properties
      * @return the api key, or null if the file isn't there
@@ -51,7 +63,7 @@ public class OmdbDao implements PropertiesLoader {
         try {
             Properties properties = loadProperties("/omdb.properties");
             return properties.getProperty("omdb.api.key");
-        } catch (IOException | NullPointerException e) {
+        } catch (IOException e) {
             logger.error("Cannot load omdb.properties", e);
             return null;
         }

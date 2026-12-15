@@ -44,6 +44,11 @@ import java.util.Properties;
 )
 
 public class Auth extends HttpServlet {
+    private static final String ISSUER_URL = "https://cognito-idp.%s.amazonaws.com/%s";
+    private final HttpClient client = HttpClient.newHttpClient();
+    private final ObjectMapper mapper = new ObjectMapper();
+    private final GenericDao<User> userDao = new GenericDao<>(User.class);
+
     String clientId;
     String clientSecret;
     String oauthUrl;
@@ -159,14 +164,13 @@ public class Auth extends HttpServlet {
      * @throws InterruptedException if the request gets interrupted
      */
     private String getIdToken(HttpRequest authRequest) throws IOException, InterruptedException {
-        HttpClient client = HttpClient.newHttpClient();
         HttpResponse<String> response = client.send(authRequest, HttpResponse.BodyHandlers.ofString());
         if (response.statusCode() != 200) {
             throw new IOException("Cognito answered the token request with status " + response.statusCode());
         }
 
         try {
-            return new ObjectMapper().readValue(response.body(), TokenResponse.class).getIdToken();
+            return mapper.readValue(response.body(), TokenResponse.class).getIdToken();
         } catch (JsonProcessingException e) {
             // jackson errors can include the token, keep it out of the log
             throw new IOException("Cannot read the token response from Cognito");
@@ -186,7 +190,7 @@ public class Auth extends HttpServlet {
         RSAPublicKey publicKey = getPublicKey(JWT.decode(idToken).getKeyId());
 
         // the iss of a token from my pool, https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-using-the-id-token.html
-        String issuer = String.format("https://cognito-idp.%s.amazonaws.com/%s", region, poolId);
+        String issuer = String.format(ISSUER_URL, region, poolId);
 
         JWTVerifier verifier = JWT.require(Algorithm.RSA256(publicKey, null))
                 .withIssuer(issuer)
@@ -237,8 +241,8 @@ public class Auth extends HttpServlet {
      * @throws IOException if the keys can't be downloaded or read
      */
     private void loadKeys() throws IOException {
-        URL jwksUrl = new URL(String.format("https://cognito-idp.%s.amazonaws.com/%s/.well-known/jwks.json", region, poolId));
-        jwks = new ObjectMapper().readValue(jwksUrl, Keys.class);
+        URL jwksUrl = new URL(String.format(ISSUER_URL, region, poolId) + "/.well-known/jwks.json");
+        jwks = mapper.readValue(jwksUrl, Keys.class);
     }
 
     /**
@@ -247,7 +251,6 @@ public class Auth extends HttpServlet {
      * @return the id of that user in my database
      */
     int findOrCreateUserId(String sub) {
-        GenericDao<User> userDao = new GenericDao<>(User.class);
         List<User> users = userDao.getByPropertyEqual("username", sub);
         if (!users.isEmpty()) {
             return users.get(0).getId();

@@ -41,7 +41,9 @@ public class Database implements PropertiesLoader{
         properties = new Properties();
         try {
            properties = loadProperties("/database.properties");
-           logger.info("Loaded database properties file successfully. Url is " + properties.getProperty("url"));
+           Properties credentials = PropertiesLoader.loadDatabaseCredentials();
+           properties.setProperty("username", credentials.getProperty("username"));
+           properties.setProperty("password", credentials.getProperty("password"));
         } catch (IOException ioe) {
             logger.error("Database.loadProperties()...Cannot load the properties file", ioe);
         } catch (Exception e) {

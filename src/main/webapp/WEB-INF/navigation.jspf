@@ -1,0 +1,5 @@
+    <a class="brand" href="index.html#discover">Movie Hunter</a>
+    <nav aria-label="Main navigation">
+      <a href="index.html#discover">Discover</a>
+      <a href="watchlist">Watchlist</a>
+    </nav>

@@ -19,13 +19,15 @@ import java.io.IOException;
 )
 
 public class ViewWatchlist extends HttpServlet {
+    private final GenericDao<User> userDao = new GenericDao<>(User.class);
+    private final GenericDao<WatchlistEntry> entryDao = new GenericDao<>(WatchlistEntry.class);
+
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         // use the user id from the session so changing the url can't switch accounts
         HttpSession session = req.getSession(false);
         User user = null;
         if (session != null && session.getAttribute("userId") != null) {
-            GenericDao<User> userDao = new GenericDao<>(User.class);
             user = userDao.getById((int) session.getAttribute("userId"));
         }
         if (user == null) {
@@ -33,9 +35,8 @@ public class ViewWatchlist extends HttpServlet {
             return;
         }
 
-        GenericDao<WatchlistEntry> dao = new GenericDao<>(WatchlistEntry.class);
         req.setAttribute("user", user);
-        req.setAttribute("entries", dao.getByPropertyEqual("user", user));
+        req.setAttribute("entries", entryDao.getByPropertyEqual("user", user));
         resp.setHeader("Cache-Control", "no-store");
 
         RequestDispatcher dispatcher = req.getRequestDispatcher("/watchlist.jsp");
