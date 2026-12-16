@@ -41,7 +41,7 @@ class SaveMovieTest {
     @Test
     void savesNewMovie() {
         User user = moviefan2;
-        saveMovie.saveToWatchlist(user, makeDetails("The Dark Knight", "2008", "tt0468569"));
+        saveMovie.saveToWatchlist(user, makeDetails("The Dark Knight", "2008", "tt0468569"), false);
 
         List<Movie> movies = movieDao.getByPropertyEqual("imdbId", "tt0468569");
         assertEquals(1, movies.size());
@@ -57,7 +57,7 @@ class SaveMovieTest {
     @Test
     void reusesExistingMovie() {
         User user = moviefan2;
-        saveMovie.saveToWatchlist(user, makeDetails("Interstellar", "2014", "tt0816692"));
+        saveMovie.saveToWatchlist(user, makeDetails("Interstellar", "2014", "tt0816692"), false);
 
         assertEquals(4, movieDao.getAll().size()); // still the 4 in cleandb.sql
         assertEquals(3, findEntry(user, "tt0816692").getMovie().getId());
@@ -68,8 +68,8 @@ class SaveMovieTest {
     void savingTwiceKeepsOneEntry() {
         User user = moviefan2;
         MovieDetails details = makeDetails("The Dark Knight", "2008", "tt0468569");
-        saveMovie.saveToWatchlist(user, details);
-        saveMovie.saveToWatchlist(user, details);
+        saveMovie.saveToWatchlist(user, details, false);
+        saveMovie.saveToWatchlist(user, details, false);
 
         assertEquals(2, entryDao.getByPropertyEqual("user", user).size()); // dune from cleandb.sql and this one
         assertEquals(1, movieDao.getByPropertyEqual("imdbId", "tt0468569").size());
@@ -79,7 +79,7 @@ class SaveMovieTest {
     @Test
     void savingSeededMovieAgainChangesNothing() {
         User user = moviefan1;
-        saveMovie.saveToWatchlist(user, makeDetails("The Matrix", "1999", "tt0133093"));
+        saveMovie.saveToWatchlist(user, makeDetails("The Matrix", "1999", "tt0133093"), false);
 
         assertEquals(2, entryDao.getByPropertyEqual("user", user).size());
         assertTrue(entryDao.getById(2).isWatched()); // still watched like in cleandb.sql
@@ -89,8 +89,8 @@ class SaveMovieTest {
     @Test
     void twoUsersShareOneMovie() {
         MovieDetails details = makeDetails("The Dark Knight", "2008", "tt0468569");
-        saveMovie.saveToWatchlist(moviefan1, details);
-        saveMovie.saveToWatchlist(moviefan2, details);
+        saveMovie.saveToWatchlist(moviefan1, details, false);
+        saveMovie.saveToWatchlist(moviefan2, details, false);
 
         assertEquals(1, movieDao.getByPropertyEqual("imdbId", "tt0468569").size());
         assertNotNull(findEntry(moviefan1, "tt0468569"));
@@ -101,7 +101,7 @@ class SaveMovieTest {
     @Test
     void savesOnlyThatRelease() {
         User user = moviefan1;
-        saveMovie.saveToWatchlist(user, makeDetails("Dune", "1984", "tt0087182"));
+        saveMovie.saveToWatchlist(user, makeDetails("Dune", "1984", "tt0087182"), false);
 
         WatchlistEntry entry = findEntry(user, "tt0087182");
         assertEquals(2, entry.getMovie().getId());
@@ -112,8 +112,29 @@ class SaveMovieTest {
     /** verifies a save only changes that user's watchlist */
     @Test
     void savingLeavesOtherUsersWatchlistAlone() {
-        saveMovie.saveToWatchlist(moviefan2, makeDetails("Interstellar", "2014", "tt0816692"));
+        saveMovie.saveToWatchlist(moviefan2, makeDetails("Interstellar", "2014", "tt0816692"), false);
         assertEquals(2, entryDao.getByPropertyEqual("user", moviefan1).size());
+    }
+
+    /** verifies mark as watched on a movie that isn't saved yet saves it already watched */
+    @Test
+    void savesNewMovieAsWatched() {
+        User user = moviefan2;
+        saveMovie.saveToWatchlist(user, makeDetails("Interstellar", "2014", "tt0816692"), true);
+
+        assertTrue(findEntry(user, "tt0816692").isWatched());
+        assertEquals(2, entryDao.getByPropertyEqual("user", user).size()); // dune from cleandb.sql and this one
+    }
+
+    /** verifies mark as watched on a movie that was already saved marks that entry, entry 1 starts out unwatched */
+    @Test
+    void marksSeededMovieWatchedWithoutSavingAgain() {
+        User user = moviefan1;
+        saveMovie.saveToWatchlist(user, makeDetails("Dune", "2021", "tt1160419"), true);
+
+        assertEquals(2, entryDao.getByPropertyEqual("user", user).size());
+        assertTrue(entryDao.getById(1).isWatched());
+        assertFalse(entryDao.getById(3).isWatched()); // entry 3 is moviefan2's dune
     }
 
     /** verifies the seeded movie is found by its imdb id and not added again */

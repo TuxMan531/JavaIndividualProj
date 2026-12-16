@@ -5,6 +5,8 @@
     <c:when test="${currentPage == 'watchlist'}">Watchlist</c:when>
     <c:when test="${searched}"><c:out value="${query}"/></c:when>
     <c:when test="${currentPage == 'discover'}">Discover</c:when>
+    <c:when test="${currentPage == 'movie' and not empty movie}"><c:out value="${movie.title}"/></c:when>
+    <c:when test="${currentPage == 'movie'}">Movie</c:when>
     <c:otherwise>Sign in</c:otherwise>
   </c:choose> &middot; Movie Hunter</title>
   <link rel="icon" href="images/mark.png">

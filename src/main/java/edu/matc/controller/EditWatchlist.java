@@ -22,13 +22,14 @@ public class EditWatchlist extends HttpServlet {
     private final GenericDao<WatchlistEntry> entryDao = new GenericDao<>(WatchlistEntry.class);
 
     /**
-     * changes the entry in the form and goes back to the watchlist
+     * changes the entry in the form and goes back to the watchlist, or to the movie page the change came from
      * @param req servlet request
      * @param resp servlet response
      * @throws IOException if the redirect can't be sent
      */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        req.setCharacterEncoding("UTF-8");
         User user = SessionUser.getUser(req);
         if (user == null) {
             resp.sendRedirect(req.getContextPath() + "/logIn");
@@ -44,6 +45,13 @@ public class EditWatchlist extends HttpServlet {
         boolean changed = changeEntry(user, req.getParameter("entryId"), req.getParameter("action"), watched);
         if (!changed) {
             req.getSession().setAttribute("notice", "That movie isn't on your watchlist anymore.");
+        }
+
+        String movieUrl = ViewMovie.returnUrl(req);
+        if (movieUrl != null) {
+            // changed from the movie's own page, stay on it
+            resp.sendRedirect(req.getContextPath() + movieUrl);
+            return;
         }
         resp.sendRedirect(req.getContextPath() + "/watchlist");
     }

@@ -43,7 +43,7 @@ window.addEventListener('pageshow', function (event) {
     }
 });
 
-// list view shows the plots without having to search for each title
+// list view shows the plots without having to open each movie
 const views = document.querySelector('.views');
 if (views) {
     const gridButton = views.querySelector('button:first-child');

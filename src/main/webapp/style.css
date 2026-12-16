@@ -88,14 +88,14 @@ header .button, header button { min-height: 36px; padding-block: 6px; }
 }
 .search-form input::placeholder { color: var(--muted); }
 .search-form input:focus { border-color: var(--accent); outline: 1px solid var(--accent); }
-.search-form button, .retry, .empty-state .button {
+.search-form button, .retry, .empty-state .button, .movie-buttons .primary {
     background: var(--accent);
     color: var(--background);
     border: none;
     font-weight: 650;
     padding-inline: 32px;
 }
-.search-form button:hover, .retry:hover, .empty-state .button:hover { background: #ff906e; color: var(--background); }
+.search-form button:hover, .retry:hover, .empty-state .button:hover, .movie-buttons .primary:hover { background: #ff906e; color: var(--background); }
 .search-status { margin-bottom: 24px; }
 .search-status:not(:empty), h1 + p { margin-top: 8px; }
 .retry, .notice { margin-top: 16px; }
@@ -117,7 +117,7 @@ header .button, header button { min-height: 36px; padding-block: 6px; }
 .views button:last-child::before { mask-image: url("images/list.png"); }
 
 /* movie titles and posters */
-.movie, .watchlist-entry { display: flex; gap: 20px; scroll-margin: 24px; }
+.movie, .watchlist-entry { position: relative; display: flex; gap: 20px; scroll-margin: 24px; }
 .movie-poster {
     width: 120px;
     aspect-ratio: 2 / 3;
@@ -133,7 +133,10 @@ header .button, header button { min-height: 36px; padding-block: 6px; }
 }
 .movie-poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .movie-body { flex: 1; }
-.movie h2 a, .movie-action a { text-decoration: none; }
+.movie h2 a, .watchlist-entry h2 a, .movie-action a { text-decoration: none; }
+/* the title link covers the whole card so the poster opens the movie page too, the forms stay on top of it */
+.movie h2 a::after, .watchlist-entry h2 a::after { content: ""; position: absolute; inset: 0; }
+.movie-action, .watched-form, .remove-form { position: relative; width: fit-content; }
 .year { color: var(--muted); margin-left: 4px; font-weight: 450; font-size: 16px; }
 .plot { font-size: 15px; color: #d4d0cb; margin-top: 8px; max-width: 72ch; }
 .movie-action { margin-top: 16px; }
@@ -168,9 +171,6 @@ header .button, header button { min-height: 36px; padding-block: 6px; }
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 24px;
 }
-.featured .movie { position: relative; }
-.featured h2 a::after { content: ""; position: absolute; inset: 0; }
-.featured .movie-action { position: relative; width: fit-content; }
 .featured:not(.list) .movie { flex-direction: column; gap: 12px; align-self: start; }
 .featured:not(.list) .movie-poster { width: 100%; }
 .featured:not(.list) h2 { font-size: 17px; }
@@ -196,9 +196,32 @@ header .button, header button { min-height: 36px; padding-block: 6px; }
 .empty-state { margin-top: 20px; padding-top: 24px; border-top: 1px solid var(--line); }
 .empty-state .button { margin-top: 16px; padding-inline: 16px; }
 
+/* movie page */
+.back { display: inline-block; margin-bottom: 20px; color: var(--muted); font-size: 15px; }
+.movie-page { display: flex; gap: 32px; }
+.movie-page .movie-poster { width: 280px; }
+.movie-page h1 { font-size: 40px; }
+.movie-page .year { font-size: 22px; }
+.movie-page .plot { font-size: 17px; margin-top: 16px; }
+.movie-status { margin-top: 24px; color: var(--accent); font-weight: 550; }
+.movie-buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.movie-status + .movie-buttons { margin-top: 12px; }
+.movie-buttons .primary { padding-inline: 20px; }
+.movie-facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 24px;
+    margin: 32px 0 0;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+}
+.movie-facts dt { color: var(--muted); }
+.movie-facts dd { margin: 0; }
+
 @media (max-width: 1000px) {
     .featured:not(.list) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
     .results { grid-template-columns: 1fr; }
+    .movie-page .movie-poster { width: 220px; }
 }
 @media (max-width: 680px) {
     .wrap { padding-inline: 16px; }
@@ -225,6 +248,14 @@ header .button, header button { min-height: 36px; padding-block: 6px; }
     .movie-action { margin-top: 8px; }
     .watchlist-entry .movie-poster { width: 64px; }
     .remove-button { padding-inline: 12px; font-size: 14px; }
+    .back { margin-bottom: 16px; }
+    .movie-page { flex-direction: column; gap: 16px; }
+    .movie-page .movie-poster { width: 140px; }
+    .movie-page h1 { font-size: 28px; }
+    .movie-page .year { font-size: 18px; }
+    .movie-page .plot { font-size: 15px; margin-top: 12px; }
+    .movie-status, .movie-buttons { margin-top: 16px; }
+    .movie-facts { gap: 8px 16px; margin-top: 24px; padding-top: 16px; }
 }
 @media (max-width: 560px) {
     .featured:not(.list) { grid-template-columns: repeat(2, minmax(0, 1fr)); }

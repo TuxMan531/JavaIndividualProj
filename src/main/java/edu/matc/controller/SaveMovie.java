@@ -70,7 +70,8 @@ public class SaveMovie extends HttpServlet {
                     || details.getTitle().length() > 255 || parseYear(details.getYear()) <= 0) {
                 req.getSession().setAttribute("notice", "That movie could not be found, so it was not saved.");
             } else {
-                saveToWatchlist(user, details);
+                // mark as watched on the movie page sends watched, the save buttons don't
+                saveToWatchlist(user, details, req.getParameter("watched") != null);
                 if (details.getPoster() != null && details.getPoster().startsWith("https://")) {
                     req.getSession().setAttribute("poster." + imdbId, details.getPoster());
                 }
@@ -78,6 +79,13 @@ public class SaveMovie extends HttpServlet {
         } catch (ProcessingException | WebApplicationException e) {
             logger.error("Cannot look up {} to save it", imdbId);
             req.getSession().setAttribute("notice", "The movie could not be checked right now. Try saving it again.");
+        }
+
+        String movieUrl = ViewMovie.returnUrl(req);
+        if (movieUrl != null) {
+            // saved from the movie's own page, stay on it
+            resp.sendRedirect(req.getContextPath() + movieUrl);
+            return;
         }
         if (req.getSession().getAttribute("notice") != null) {
             imdbId = null; // the message is at the top of the page
@@ -112,18 +120,24 @@ public class SaveMovie extends HttpServlet {
      * adds the movie to the user's watchlist unless it is already on it
      * @param user the signed in user
      * @param details the movie omdb sent back for the imdb id
+     * @param watched true to save it as already watched
      */
-    void saveToWatchlist(User user, MovieDetails details) {
+    void saveToWatchlist(User user, MovieDetails details, boolean watched) {
         Movie movie = findOrCreateMovie(details);
 
         for (WatchlistEntry entry : entryDao.getByPropertyEqual("user", user)) {
             if (entry.getMovie().getId() == movie.getId()) {
-                return; // already saved
+                // already saved, a plain save leaves the entry the way it is
+                if (watched && !entry.isWatched()) {
+                    entry.setWatched(true);
+                    entryDao.update(entry);
+                }
+                return;
             }
         }
 
         try {
-            entryDao.insert(new WatchlistEntry(user, movie, false));
+            entryDao.insert(new WatchlistEntry(user, movie, watched));
         } catch (ConstraintViolationException e) {
             // a second click got in first, the unique key on the table kept it to one entry
             logger.debug("User {} already saved movie {}", user.getId(), movie.getId());

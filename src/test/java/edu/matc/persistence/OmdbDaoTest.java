@@ -82,6 +82,13 @@ class OmdbDaoTest {
         assertEquals("movie", movie.getType());
         assertNotNull(movie.getPlot());
         assertNotNull(movie.getPoster());
+        // the movie page shows these too
+        assertEquals("David Lynch", movie.getDirector());
+        assertNotNull(movie.getReleased());
+        assertNotNull(movie.getRuntime());
+        assertNotNull(movie.getGenre());
+        assertNotNull(movie.getActors());
+        assertNotNull(movie.getImdbRating());
     }
 
     /** verifies an imdb id omdb doesn't have gives back null and not an empty movie */

@@ -5,15 +5,14 @@
   <%@include file="/WEB-INF/poster.jspf"%>
   <div class="movie-body">
     <h2>
-      <c:choose>
-        <c:when test="${searched}"><c:out value="${movie.title}"/></c:when>
-        <c:otherwise>
-          <c:url var="search" value="/index.html">
-            <c:param name="q" value="${movie.title}"/>
-          </c:url>
-          <a href="<c:out value="${search}"/>" title="Search for <c:out value="${movie.title}"/>"><c:out value="${movie.title}"/></a>
-        </c:otherwise>
-      </c:choose>
+      <%-- the movie page gets the search too so its back link can return to these results --%>
+      <c:url var="movieUrl" value="/movie">
+        <c:param name="id" value="${movie.imdbID}"/>
+        <c:if test="${not empty query}">
+          <c:param name="q" value="${query}"/>
+        </c:if>
+      </c:url>
+      <a href="<c:out value="${movieUrl}"/>"><c:out value="${movie.title}"/></a>
       <span class="year"><c:out value="${movie.year}"/></span>
     </h2>
     <c:if test="${not empty movie.plot}">

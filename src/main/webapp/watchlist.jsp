@@ -28,7 +28,11 @@
               <c:set var="poster" value="${sessionScope[posterKey]}"/>
               <%@include file="/WEB-INF/poster.jspf"%>
               <div class="entry-info">
-                <h2><c:out value="${entry.movie.title}"/> <span class="year">${entry.movie.releaseYear}</span></h2>
+                <c:url var="movieUrl" value="/movie">
+                  <c:param name="id" value="${entry.movie.imdbId}"/>
+                  <c:param name="from" value="watchlist"/>
+                </c:url>
+                <h2><a href="<c:out value="${movieUrl}"/>"><c:out value="${entry.movie.title}"/></a> <span class="year">${entry.movie.releaseYear}</span></h2>
                 <%-- the box shows what is saved, script.js sends the form as soon as it changes --%>
                 <form class="watched-form" action="editWatchlist" method="post">
                   <%@include file="/WEB-INF/formToken.jspf"%>
