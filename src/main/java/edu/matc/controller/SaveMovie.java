@@ -17,6 +17,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.ws.rs.ProcessingException;
 import javax.ws.rs.WebApplicationException;
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.List;
 
 /** saves a movie from the search results to the signed in user's watchlist */
@@ -30,10 +31,12 @@ public class SaveMovie extends HttpServlet {
     private final GenericDao<WatchlistEntry> entryDao = new GenericDao<>(WatchlistEntry.class);
 
     private OmdbDao omdbDao;
+    private MovieCache movieCache;
 
     @Override
     public void init() {
         omdbDao = (OmdbDao) getServletContext().getAttribute("omdbDao");
+        movieCache = (MovieCache) getServletContext().getAttribute("movieCache");
     }
 
     /**
@@ -64,7 +67,11 @@ public class SaveMovie extends HttpServlet {
 
         try {
             // the form only sends the id, the title and year come from omdb so they can't be made up
-            MovieDetails details = omdbDao.getByImdbId(imdbId);
+            // a movie that was opened today is already in the cache, saving it doesn't count as a viewer
+            MovieDetails details = movieCache.get(imdbId, null, LocalDate.now());
+            if (details == null) {
+                details = omdbDao.getByImdbId(imdbId);
+            }
             if (details == null || !imdbId.equals(details.getImdbID()) || !"movie".equals(details.getType())
                     || details.getTitle() == null || details.getTitle().isBlank()
                     || details.getTitle().length() > 255 || parseYear(details.getYear()) <= 0) {

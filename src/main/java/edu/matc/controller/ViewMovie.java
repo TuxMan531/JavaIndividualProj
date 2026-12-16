@@ -13,11 +13,14 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 import javax.ws.rs.ProcessingException;
 import javax.ws.rs.WebApplicationException;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.util.UUID;
 
 /** the page for one movie, with its details from omdb and the signed in user's watchlist status */
 @WebServlet(
@@ -29,10 +32,12 @@ public class ViewMovie extends HttpServlet {
     private final GenericDao<WatchlistEntry> entryDao = new GenericDao<>(WatchlistEntry.class);
 
     private OmdbDao omdbDao;
+    private MovieCache movieCache;
 
     @Override
     public void init() {
         omdbDao = (OmdbDao) getServletContext().getAttribute("omdbDao");
+        movieCache = (MovieCache) getServletContext().getAttribute("movieCache");
     }
 
     /**
@@ -126,25 +131,24 @@ public class ViewMovie extends HttpServlet {
      * @return the movie with its missing details cleared out, or null when it can't be shown
      */
     private MovieDetails getMovie(String imdbId, User user, HttpServletRequest req, HttpServletResponse resp) {
-        // keep the last movie so saving it or marking it watched doesn't look it up again
-        if (user != null) {
-            MovieDetails lastMovie = (MovieDetails) req.getSession().getAttribute("lastMovie");
-            if (lastMovie != null && imdbId.equals(lastMovie.getImdbID())) {
-                return lastMovie;
-            }
+        // a movie someone already opened today comes from the cache and doesn't go back to omdb
+        String viewer = viewerKey(user, req);
+        LocalDate today = LocalDate.now();
+        MovieDetails movie = movieCache.get(imdbId, viewer, today);
+        if (movie != null) {
+            return movie;
         }
 
         try {
-            MovieDetails movie = omdbDao.getByImdbId(imdbId);
+            movie = omdbDao.getByImdbId(imdbId);
             if (movie == null || !imdbId.equals(movie.getImdbID()) || !"movie".equals(movie.getType())
                     || movie.getTitle() == null || movie.getTitle().isBlank()) {
                 resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
                 return null;
             }
+            // cleaned before it goes in the cache, it is shared after that and can't be changed
             cleanDetails(movie);
-            if (user != null) {
-                req.getSession().setAttribute("lastMovie", movie);
-            }
+            movieCache.put(movie, viewer, today);
             return movie;
         } catch (ProcessingException | WebApplicationException e) {
             logger.error("Cannot look up {} for its movie page", imdbId);
@@ -152,6 +156,26 @@ public class ViewMovie extends HttpServlet {
             resp.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
             return null;
         }
+    }
+
+    /**
+     * the cache counts each person once for a movie. a signed in user counts by their user id, anyone
+     * else by a random id kept in their session, the session id itself is never used
+     * @param user the signed in user, null when nobody is signed in
+     * @param req servlet request
+     * @return the name the cache counts this viewer under
+     */
+    private String viewerKey(User user, HttpServletRequest req) {
+        if (user != null) {
+            return "user" + user.getId();
+        }
+        HttpSession session = req.getSession();
+        String viewerId = (String) session.getAttribute("viewerId");
+        if (viewerId == null) {
+            viewerId = "anon" + UUID.randomUUID();
+            session.setAttribute("viewerId", viewerId);
+        }
+        return viewerId;
     }
 
     /**

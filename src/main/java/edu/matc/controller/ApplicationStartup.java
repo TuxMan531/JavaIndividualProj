@@ -11,7 +11,7 @@ import javax.servlet.http.HttpServlet;
 import java.io.IOException;
 import java.util.Properties;
 
-/** loads the cognito settings and opens the omdb client once when the app starts */
+/** loads the cognito settings, opens the omdb client and makes the movie cache once when the app starts */
 @WebServlet(
         name = "applicationStartup",
         urlPatterns = {"/applicationStartup"},
@@ -26,7 +26,7 @@ public class ApplicationStartup extends HttpServlet implements PropertiesLoader 
     private final Logger logger = LogManager.getLogger(this.getClass());
 
     /**
-     * shares the settings and omdb client between servlets
+     * shares the settings, omdb client and movie cache between servlets
      * @throws ServletException if the servlet can't start
      */
     @Override
@@ -53,6 +53,9 @@ public class ApplicationStartup extends HttpServlet implements PropertiesLoader 
 
         omdbDao = new OmdbDao();
         getServletContext().setAttribute("omdbDao", omdbDao);
+
+        // one cache of the movies people open, shared by every servlet and gone when the app stops
+        getServletContext().setAttribute("movieCache", new MovieCache());
     }
 
     /** close the client when tomcat stops the app */
