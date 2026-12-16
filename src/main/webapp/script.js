@@ -1,11 +1,11 @@
 const searchStatus = document.querySelector('.search-status');
 // show when a search or save is running and keep a second click from sending it again
-for (const form of document.querySelectorAll('.search-form, .retry-form, .save-form')) {
+for (const form of document.querySelectorAll('.search-form, .save-form')) {
     form.addEventListener('submit', function () {
         const button = form.querySelector('button');
         button.disabled = true;
         if (form.classList.contains('save-form')) {
-            button.textContent = 'Saving…';
+            button.querySelector('span').textContent = 'Saving…';
         } else {
             searchStatus.textContent = 'Searching…';
         }
@@ -42,3 +42,30 @@ window.addEventListener('pageshow', function (event) {
         window.location.reload();
     }
 });
+
+// list view shows the plots without having to search for each title
+const views = document.querySelector('.views');
+if (views) {
+    const gridButton = views.querySelector('button:first-child');
+    const listButton = views.querySelector('button:last-child');
+    const featured = document.querySelector('.featured');
+
+    function showList(useList) {
+        featured.classList.toggle('list', useList);
+        gridButton.setAttribute('aria-pressed', !useList);
+        listButton.setAttribute('aria-pressed', useList);
+    }
+
+    gridButton.addEventListener('click', function () {
+        showList(false);
+        sessionStorage.removeItem('movieListView');
+    });
+    listButton.addEventListener('click', function () {
+        showList(true);
+        sessionStorage.setItem('movieListView', 'list');
+    });
+    views.hidden = false;
+    if (sessionStorage.getItem('movieListView') === 'list') {
+        showList(true);
+    }
+}

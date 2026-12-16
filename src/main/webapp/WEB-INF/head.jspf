@@ -1,7 +1,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Movie Hunter</title>
+  <title><c:choose>
+    <c:when test="${currentPage == 'watchlist'}">Watchlist</c:when>
+    <c:when test="${searched}"><c:out value="${query}"/></c:when>
+    <c:when test="${currentPage == 'discover'}">Discover</c:when>
+    <c:otherwise>Sign in</c:otherwise>
+  </c:choose> &middot; Movie Hunter</title>
+  <link rel="icon" href="images/mark.png">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>

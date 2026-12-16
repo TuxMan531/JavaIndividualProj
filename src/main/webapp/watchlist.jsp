@@ -2,13 +2,17 @@
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <!doctype html>
 <html lang="en">
+<c:set var="currentPage" value="watchlist"/>
 <%@include file="/WEB-INF/head.jspf"%>
-<body class="page-watchlist">
-  <c:set var="currentPage" value="watchlist"/>
+<body>
   <%@include file="/WEB-INF/navigation.jspf"%>
   <main class="wrap watchlist">
-    <h1>Watchlist</h1>
-    <p class="watchlist-meta">Your private list · ${entries.size()} ${entries.size() == 1 ? 'saved movie' : 'saved movies'}</p>
+    <div class="section-header">
+      <h1>Watchlist</h1>
+      <c:if test="${not empty entries}">
+        <p>${entries.size()} ${entries.size() == 1 ? 'movie' : 'movies'}</p>
+      </c:if>
+    </div>
     <c:choose>
       <c:when test="${empty entries}">
         <div class="empty-state">
@@ -23,8 +27,8 @@
               <c:set var="posterKey" value="poster.${entry.movie.imdbId}"/>
               <c:set var="poster" value="${sessionScope[posterKey]}"/>
               <%@include file="/WEB-INF/poster.jspf"%>
-              <div>
-                <h2><c:out value="${entry.movie.title}"/> <span class="movie-year">(${entry.movie.releaseYear})</span></h2>
+              <div class="entry-info">
+                <h2><c:out value="${entry.movie.title}"/> <span class="year">${entry.movie.releaseYear}</span></h2>
                 <%-- the box shows what is saved, script.js sends the form as soon as it changes --%>
                 <form class="watched-form" action="editWatchlist" method="post">
                   <%@include file="/WEB-INF/formToken.jspf"%>
