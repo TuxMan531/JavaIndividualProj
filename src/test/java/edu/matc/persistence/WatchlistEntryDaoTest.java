@@ -33,14 +33,14 @@ class WatchlistEntryDaoTest {
     /** verifies a sample entry comes back with its user and movie */
     @Test
     void findsEntryById() {
-        User expectedUser = userDao.getById(1);
-        Movie expectedMovie = movieDao.getById(4); // the matrix
-        WatchlistEntry expectedEntry = new WatchlistEntry(expectedUser, expectedMovie, true);
-        expectedEntry.setId(2);
-        WatchlistEntry retrievedEntry = dao.getById(2);
-        assertEquals(expectedEntry, retrievedEntry);
-        assertEquals(expectedUser, retrievedEntry.getUser());
-        assertEquals(expectedMovie, retrievedEntry.getMovie());
+        WatchlistEntry entry = dao.getById(2);
+        assertNotNull(entry);
+        assertEquals(2, entry.getId());
+        assertEquals(1, entry.getUser().getId());
+        assertEquals("moviefan1", entry.getUser().getUsername());
+        assertEquals(4, entry.getMovie().getId());
+        assertEquals("The Matrix", entry.getMovie().getTitle());
+        assertTrue(entry.isWatched());
     }
 
     /** verifies all the sample entries are returned */
@@ -53,7 +53,8 @@ class WatchlistEntryDaoTest {
     /** verifies one user's entries can be found by the user */
     @Test
     void findsEntriesForUser() {
-        User user = userDao.getById(1);
+        User user = new User("moviefan1");
+        user.setId(1);
         List<WatchlistEntry> entries = dao.getByPropertyEqual("user", user);
         assertEquals(2, entries.size()); // moviefan1 has dune and the matrix
     }
@@ -121,11 +122,12 @@ class WatchlistEntryDaoTest {
     /** verifies searching by user only gives back that user's entries */
     @Test
     void showsOnlyThatUsersEntries() {
-        User user = userDao.getById(1);
+        User user = new User("moviefan2");
+        user.setId(2);
         List<WatchlistEntry> entries = dao.getByPropertyEqual("user", user);
-        for (WatchlistEntry entry : entries) {
-            assertEquals(user, entry.getUser());
-        }
+        assertEquals(1, entries.size());
+        assertEquals(3, entries.get(0).getId());
+        assertEquals(user, entries.get(0).getUser());
     }
 
     /** verifies marking one user's entry watched leaves the other user's entry for the same movie unwatched */
