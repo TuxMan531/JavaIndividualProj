@@ -1,6 +1,6 @@
 # Movie Hunter
 
-[Try Movie Hunter](https://movie-hunter-env.eba-37bky3q9.us-east-2.elasticbeanstalk.com/) · [JavaDoc](docs/javadoc/index.html)
+[Try Movie Hunter](https://movie-hunter-env.eba-37bky3q9.us-east-2.elasticbeanstalk.com/) · [JavaDoc](https://tuxman531.github.io/JavaIndividualProj/javadoc/)
 
 To browse the JavaDoc locally, open `docs/javadoc/index.html` in a browser.
 
