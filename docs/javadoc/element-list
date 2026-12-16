@@ -1,0 +1,7 @@
+edu.matc.auth
+edu.matc.controller
+edu.matc.entity
+edu.matc.omdb
+edu.matc.persistence
+edu.matc.service
+edu.matc.util
