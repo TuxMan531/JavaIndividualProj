@@ -37,6 +37,7 @@ import java.security.spec.RSAPublicKeySpec;
 import java.util.Base64;
 import java.util.List;
 import java.util.Properties;
+import java.util.UUID;
 
 /** handles the callback from cognito after login */
 @WebServlet(
@@ -85,6 +86,7 @@ public class Auth extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         String authCode = req.getParameter("code");
+        String destination = "/watchlist";
         String errorMessage = null;
 
         if (clientId == null || clientSecret == null || oauthUrl == null || redirectUrl == null
@@ -101,9 +103,14 @@ public class Auth extends HttpServlet {
             try {
                 String sub = validate(getIdToken(buildAuthRequest(authCode)));
                 int userId = findOrCreateUserId(sub);
+                String moviePage = (String) req.getSession().getAttribute("moviePage");
+                if (moviePage != null) {
+                    destination = moviePage;
+                }
                 // start fresh so the old session id no longer works
                 req.getSession().invalidate();
                 req.getSession().setAttribute("userId", userId);
+                req.getSession().setAttribute("formToken", UUID.randomUUID().toString());
             } catch (JWTVerificationException e) {
                 logger.error("The id token did not pass verification: " + e.getMessage());
                 errorMessage = "The token from Cognito is not valid.";
@@ -118,7 +125,7 @@ public class Auth extends HttpServlet {
             req.getRequestDispatcher("/WEB-INF/loginError.jsp").forward(req, resp);
         } else {
             // redirect instead of forward so the code isn't left in the address bar
-            resp.sendRedirect(req.getContextPath() + "/watchlist");
+            resp.sendRedirect(req.getContextPath() + destination);
         }
     }
 
