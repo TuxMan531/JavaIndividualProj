@@ -54,6 +54,14 @@ public class LogIn extends HttpServlet {
             return;
         }
 
+        // sign in to save goes back to that movie, a normal sign in opens the watchlist
+        String imdbId = req.getParameter("imdbId");
+        if (SaveMovie.isImdbId(imdbId)) {
+            req.getSession().setAttribute("moviePage", Discover.moviePage(req, imdbId));
+        } else {
+            req.getSession().removeAttribute("moviePage");
+        }
+
         // match the callback to the browser that started the login
         String state = UUID.randomUUID().toString();
         req.getSession().setAttribute("loginState", state);

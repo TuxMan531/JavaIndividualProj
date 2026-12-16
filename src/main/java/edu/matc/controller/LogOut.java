@@ -5,7 +5,6 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -42,10 +41,11 @@ public class LogOut extends HttpServlet {
      */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        HttpSession session = req.getSession(false);
-        if (session != null) {
-            session.invalidate();
+        if (!SessionUser.validForm(req)) {
+            resp.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
         }
+        req.getSession().invalidate();
 
         if (clientId == null || logoutUrl == null || logoutRedirectUrl == null) {
             resp.sendRedirect(req.getContextPath() + "/");

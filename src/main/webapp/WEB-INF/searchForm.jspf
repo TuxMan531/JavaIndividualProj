@@ -1,0 +1,6 @@
+<%-- a get form so a search can be reloaded or bookmarked, script.js fills in the status while it runs --%>
+<form class="search-form" action="index.html" method="get" role="search">
+  <input type="search" name="q" value="<c:out value="${query}"/>" placeholder="Search movies" aria-label="Movie title" maxlength="100" pattern=".*\S.*" required>
+  <button>Search</button>
+</form>
+<p class="search-status" role="status"></p>

@@ -1,0 +1,35 @@
+<%-- one movie from omdb, used for the featured movies and the search results --%>
+<c:set var="saved" value="${savedImdbIds.contains(movie.imdbID)}"/>
+<article class="movie-card" id="<c:out value="${movie.imdbID}"/>">
+  <c:set var="poster" value="${movie.poster}"/>
+  <%@include file="/WEB-INF/poster.jspf"%>
+  <div class="movie-body">
+    <h3 class="movie-title"><c:out value="${movie.title}"/> <span class="movie-year">(<c:out value="${movie.year}"/>)</span></h3>
+    <c:if test="${searched and not empty movie.plot}">
+      <p class="movie-plot"><c:out value="${movie.plot}"/></p>
+    </c:if>
+    <div class="movie-action">
+      <c:choose>
+        <c:when test="${saved}">
+          <p class="saved-label">Saved to watchlist</p>
+        </c:when>
+        <c:when test="${not empty sessionScope.userId}">
+          <%-- look the movie up by id so the form can’t change the title or year --%>
+          <form class="save-form" action="saveMovie" method="post">
+            <%@include file="/WEB-INF/formToken.jspf"%>
+            <input type="hidden" name="imdbId" value="<c:out value="${movie.imdbID}"/>">
+            <input type="hidden" name="q" value="<c:out value="${query}"/>">
+            <button class="button">Save to watchlist</button>
+          </form>
+        </c:when>
+        <c:otherwise>
+          <c:url var="login" value="/logIn">
+            <c:param name="imdbId" value="${movie.imdbID}"/>
+            <c:param name="q" value="${query}"/>
+          </c:url>
+          <a class="button" href="<c:out value="${login}"/>">Sign in to save</a>
+        </c:otherwise>
+      </c:choose>
+    </div>
+  </div>
+</article>

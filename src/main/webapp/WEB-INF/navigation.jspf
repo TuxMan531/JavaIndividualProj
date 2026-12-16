@@ -1,5 +1,24 @@
-    <a class="brand" href="index.html#discover">Movie Hunter</a>
-    <nav aria-label="Main navigation">
-      <a href="index.html#discover">Discover</a>
-      <a href="watchlist">Watchlist</a>
-    </nav>
+<header class="wrap">
+  <a class="brand" href="index.html">Movie Hunter</a>
+  <nav aria-label="Main navigation">
+    <a href="index.html" ${currentPage == 'discover' ? 'aria-current="page"' : ''}>Discover</a>
+    <a href="watchlist" ${currentPage == 'watchlist' ? 'aria-current="page"' : ''}>Watchlist</a>
+  </nav>
+  <c:choose>
+    <c:when test="${not empty sessionScope.userId}">
+      <form action="logOut" method="post">
+        <%@include file="/WEB-INF/formToken.jspf"%>
+        <button>Sign out</button>
+      </form>
+    </c:when>
+    <c:otherwise>
+      <a class="button" href="logIn">Sign in</a>
+    </c:otherwise>
+  </c:choose>
+</header>
+<c:if test="${not empty sessionScope.notice}">
+  <div class="wrap">
+    <p class="notice" role="alert"><c:out value="${sessionScope.notice}"/></p>
+  </div>
+  <c:remove var="notice" scope="session"/>
+</c:if>

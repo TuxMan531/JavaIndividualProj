@@ -1,0 +1,8 @@
+<div class="movie-poster">
+  <c:choose>
+    <c:when test="${not empty poster}">
+      <img src="<c:out value="${poster}"/>" alt="" loading="lazy">
+    </c:when>
+    <c:otherwise>No poster</c:otherwise>
+  </c:choose>
+</div>

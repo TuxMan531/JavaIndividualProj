@@ -4,15 +4,7 @@
          version="3.1">
   <display-name>Movie Hunter</display-name>
 
-  <!-- keep the same home page url now that it uses the shared jsp includes -->
-  <servlet>
-    <servlet-name>home</servlet-name>
-    <jsp-file>/WEB-INF/index.jsp</jsp-file>
-  </servlet>
-  <servlet-mapping>
-    <servlet-name>home</servlet-name>
-    <url-pattern>/index.html</url-pattern>
-  </servlet-mapping>
+  <!-- keep the same home page url, the Discover servlet is mapped to index.html and forwards to the jsp -->
   <welcome-file-list>
     <welcome-file>index.html</welcome-file>
   </welcome-file-list>
