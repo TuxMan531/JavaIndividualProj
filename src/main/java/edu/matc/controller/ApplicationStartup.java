@@ -1,5 +1,6 @@
 package edu.matc.controller;
 
+import edu.matc.persistence.OmdbDao;
 import edu.matc.util.PropertiesLoader;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -10,7 +11,7 @@ import javax.servlet.http.HttpServlet;
 import java.io.IOException;
 import java.util.Properties;
 
-/** loads the cognito settings at startup like we did in week 7 */
+/** loads the cognito settings and opens the omdb client once when the app starts */
 @WebServlet(
         name = "applicationStartup",
         urlPatterns = {"/applicationStartup"},
@@ -18,13 +19,14 @@ import java.util.Properties;
 )
 
 public class ApplicationStartup extends HttpServlet implements PropertiesLoader {
+    private OmdbDao omdbDao;
     private static final String[] SETTINGS = {"client.id", "client.secret", "loginURL", "oauthURL",
             "redirectURL", "logoutURL", "logoutRedirectURL", "region", "poolId"};
 
     private final Logger logger = LogManager.getLogger(this.getClass());
 
     /**
-     * shares the cognito settings between the login and logout servlets
+     * shares the settings and omdb client between servlets
      * @throws ServletException if the servlet can't start
      */
     @Override
@@ -48,5 +50,17 @@ public class ApplicationStartup extends HttpServlet implements PropertiesLoader 
             }
         }
         getServletContext().setAttribute("cognitoProperties", properties);
+
+        omdbDao = new OmdbDao();
+        getServletContext().setAttribute("omdbDao", omdbDao);
+    }
+
+    /** close the client when tomcat stops the app */
+    @Override
+    public void destroy() {
+        if (omdbDao != null) {
+            omdbDao.close();
+        }
+        super.destroy();
     }
 }
