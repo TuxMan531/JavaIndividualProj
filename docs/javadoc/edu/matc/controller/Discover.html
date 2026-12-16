@@ -222,7 +222,7 @@ initTheme();
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>(package private) <a href="https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/Map.html" title="interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>, <a href="../entity/WatchlistEntry.html" title="class in edu.matc.entity">WatchlistEntry</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSavedEntries(edu.matc.entity.User)" class="member-name-link">getSavedEntries</a><wbr>(<a href="../entity/User.html" title="class in edu.matc.entity">User</a>&nbsp;user)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">gets the user's watchlist one time for the whole page so every card can show if it is saved or watched</div>
+<div class="block">one watchlist lookup for all the movie cards</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#init()" class="member-name-link">init</a>()</code></div>
@@ -516,7 +516,7 @@ when the day changed or a failed lookup can be tried again</div>
 <h3>getSavedEntries</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/Map.html" title="interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>, <a href="../entity/WatchlistEntry.html" title="class in edu.matc.entity">WatchlistEntry</a>&gt;</span>&nbsp;<span class="element-name">getSavedEntries</span><wbr><span class="parameters">(<a href="../entity/User.html" title="class in edu.matc.entity">User</a>&nbsp;user)</span></div>
-<div class="block">gets the user's watchlist one time for the whole page so every card can show if it is saved or watched</div>
+<div class="block">one watchlist lookup for all the movie cards</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>user</code> - the signed in user, null when nobody is signed in</dd>

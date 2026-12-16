@@ -1,9 +1,11 @@
+<%@page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8"%>
+<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <%-- the same poster and watchlist buttons are used on discover and in the results --%>
-<c:set var="poster" value="${movie.poster}"/>
+<c:set var="poster" value="${movie.poster}" scope="request"/>
 <c:set var="movieName" value="${movie.title} (${movie.year})"/>
 <c:set var="savedEntry" value="${savedEntries[movie.imdbID]}"/>
 <article class="movie" id="<c:out value="${movie.imdbID}"/>">
-  <%@include file="/WEB-INF/poster.jspf"%>
+  <c:import url="/WEB-INF/poster.jsp"/>
   <div class="movie-body">
     <%-- h3 under a row's name on discover, h2 in the results --%>
     <${titleTag} class="movie-title">
@@ -29,7 +31,7 @@
             <span>Saved to watchlist</span>
           </a>
           <form class="save-form" action="editWatchlist" method="post">
-            <%@include file="/WEB-INF/formToken.jspf"%>
+            <c:import url="/WEB-INF/formToken.jsp"/>
             <%-- page and imdbId bring the change back to this card --%>
             <input type="hidden" name="page" value="discover">
             <input type="hidden" name="imdbId" value="<c:out value="${movie.imdbID}"/>">
@@ -52,9 +54,9 @@
             </c:choose>
           </form>
         </c:when>
-        <c:when test="${not empty sessionScope.userId}">
+        <c:when test="${not empty sessionScope.user}">
           <form class="save-form" action="saveMovie" method="post">
-            <%@include file="/WEB-INF/formToken.jspf"%>
+            <c:import url="/WEB-INF/formToken.jsp"/>
             <input type="hidden" name="imdbId" value="<c:out value="${movie.imdbID}"/>">
             <input type="hidden" name="q" value="<c:out value="${query}"/>">
             <button aria-label="Save to watchlist, <c:out value="${movieName}"/>">
@@ -63,7 +65,7 @@
           </form>
           <%-- saves the movie as already watched --%>
           <form class="save-form" action="saveMovie" method="post">
-            <%@include file="/WEB-INF/formToken.jspf"%>
+            <c:import url="/WEB-INF/formToken.jsp"/>
             <input type="hidden" name="imdbId" value="<c:out value="${movie.imdbID}"/>">
             <input type="hidden" name="q" value="<c:out value="${query}"/>">
             <input type="hidden" name="watched" value="true">

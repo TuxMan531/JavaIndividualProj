@@ -2,12 +2,13 @@
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <!doctype html>
 <html lang="en">
-<c:set var="currentPage" value="discover"/>
-<%@include file="/WEB-INF/head.jspf"%>
+<%-- imported jsps share the request, not page scope --%>
+<c:set var="currentPage" value="discover" scope="request"/>
+<c:import url="/WEB-INF/head.jsp"/>
 <body>
-  <%@include file="/WEB-INF/navigation.jspf"%>
+  <c:import url="/WEB-INF/navigation.jsp"/>
   <main class="wrap">
-    <%@include file="/WEB-INF/searchForm.jspf"%>
+    <c:import url="/WEB-INF/searchForm.jsp"/>
     <c:choose>
       <c:when test="${searchFailed}">
         <h1>Search failed</h1>
@@ -19,10 +20,11 @@
       </c:when>
       <c:when test="${searched}">
         <h1>Results for “<c:out value="${query}"/>”</h1>
-        <c:set var="titleTag" value="h2"/>
+        <c:set var="titleTag" value="h2" scope="request"/>
         <div class="results">
-          <c:forEach var="movie" items="${movies}">
-            <%@include file="/WEB-INF/movieCard.jspf"%>
+          <c:forEach var="result" items="${movies}">
+            <c:set var="movie" value="${result}" scope="request"/>
+            <c:import url="/WEB-INF/movieCard.jsp"/>
           </c:forEach>
         </div>
       </c:when>
@@ -34,7 +36,7 @@
             <button type="button" aria-label="List view" title="List view" aria-pressed="false"></button>
           </div>
         </div>
-        <c:set var="titleTag" value="h3"/>
+        <c:set var="titleTag" value="h3" scope="request"/>
         <div class="featured">
           <c:forEach var="movieRow" items="${movieRows}" varStatus="status">
             <section class="shelf" aria-labelledby="shelf${status.count}">
@@ -52,8 +54,9 @@
                 </div>
               </div>
               <div class="shelf-row" role="group" aria-labelledby="shelf${status.count}" tabindex="0">
-                <c:forEach var="movie" items="${movieRow.value}">
-                  <%@include file="/WEB-INF/movieCard.jspf"%>
+                <c:forEach var="rowMovie" items="${movieRow.value}">
+                  <c:set var="movie" value="${rowMovie}" scope="request"/>
+                  <c:import url="/WEB-INF/movieCard.jsp"/>
                 </c:forEach>
               </div>
             </section>

@@ -202,13 +202,13 @@ initTheme();
 <dl class="index">
 <dt><a href="edu/matc/controller/ViewMovie.html#findEntry(edu.matc.entity.User,java.lang.String)" class="member-name-link">findEntry(User, String)</a> - Method in class edu.matc.controller.<a href="edu/matc/controller/ViewMovie.html" title="class in edu.matc.controller">ViewMovie</a></dt>
 <dd>
-<div class="block">looks for the movie on the user's own watchlist so the page can show its status</div>
+<div class="block">looks for only this movie on the user's own watchlist so the page can show its status</div>
 </dd>
 <dt><a href="edu/matc/controller/SaveMovie.html#findOrCreateMovie(edu.matc.omdb.MovieDetails)" class="member-name-link">findOrCreateMovie(MovieDetails)</a> - Method in class edu.matc.controller.<a href="edu/matc/controller/SaveMovie.html" title="class in edu.matc.controller">SaveMovie</a></dt>
 <dd>
 <div class="block">every user who saves a movie shares the one row for its imdb id</div>
 </dd>
-<dt><a href="edu/matc/controller/Auth.html#findOrCreateUserId(java.lang.String)" class="member-name-link">findOrCreateUserId(String)</a> - Method in class edu.matc.controller.<a href="edu/matc/controller/Auth.html" title="class in edu.matc.controller">Auth</a></dt>
+<dt><a href="edu/matc/controller/Auth.html#findOrCreateUser(java.lang.String)" class="member-name-link">findOrCreateUser(String)</a> - Method in class edu.matc.controller.<a href="edu/matc/controller/Auth.html" title="class in edu.matc.controller">Auth</a></dt>
 <dd>
 <div class="block">uses the cognito sub as the username so each account only gets one row</div>
 </dd>
@@ -249,10 +249,22 @@ throws a jax-rs ProcessingException or WebApplicationException if omdb can't be 
 <dd>
 <div class="block">looks up several movies at the same time so a page of results doesn't wait on them one by one</div>
 </dd>
+<dt><a href="edu/matc/persistence/WatchlistEntryDao.html#getByOwner(edu.matc.entity.User)" class="member-name-link">getByOwner(User)</a> - Method in class edu.matc.persistence.<a href="edu/matc/persistence/WatchlistEntryDao.html" title="class in edu.matc.persistence">WatchlistEntryDao</a></dt>
+<dd>
+<div class="block">gets one user's whole watchlist</div>
+</dd>
+<dt><a href="edu/matc/persistence/WatchlistEntryDao.html#getByOwnerAndId(edu.matc.entity.User,int)" class="member-name-link">getByOwnerAndId(User, int)</a> - Method in class edu.matc.persistence.<a href="edu/matc/persistence/WatchlistEntryDao.html" title="class in edu.matc.persistence">WatchlistEntryDao</a></dt>
+<dd>
+<div class="block">gets an entry by its id only if it is on the user's own watchlist</div>
+</dd>
+<dt><a href="edu/matc/persistence/WatchlistEntryDao.html#getByOwnerAndImdbId(edu.matc.entity.User,java.lang.String)" class="member-name-link">getByOwnerAndImdbId(User, String)</a> - Method in class edu.matc.persistence.<a href="edu/matc/persistence/WatchlistEntryDao.html" title="class in edu.matc.persistence">WatchlistEntryDao</a></dt>
+<dd>
+<div class="block">looks for one movie on a user's watchlist</div>
+</dd>
 <dt><a href="edu/matc/persistence/GenericDao.html#getByPropertyEqual(java.lang.String,java.lang.Object)" class="member-name-link">getByPropertyEqual(String, Object)</a> - Method in class edu.matc.persistence.<a href="edu/matc/persistence/GenericDao.html" title="class in edu.matc.persistence">GenericDao</a></dt>
 <dd>
 <div class="block">gets the entities where a property equals a value
-ex getByPropertyEqual("user", user) for one person's watchlist</div>
+ex getByPropertyEqual("imdbId", imdbId) to find a movie</div>
 </dd>
 <dt><a href="edu/matc/service/MovieApplication.html#getClasses()" class="member-name-link">getClasses()</a> - Method in class edu.matc.service.<a href="edu/matc/service/MovieApplication.html" title="class in edu.matc.service">MovieApplication</a></dt>
 <dd>&nbsp;</dd>
@@ -326,10 +338,14 @@ ex getByPropertyEqual("user", user) for one person's watchlist</div>
 <dd>&nbsp;</dd>
 <dt><a href="edu/matc/controller/Discover.html#getSavedEntries(edu.matc.entity.User)" class="member-name-link">getSavedEntries(User)</a> - Method in class edu.matc.controller.<a href="edu/matc/controller/Discover.html" title="class in edu.matc.controller">Discover</a></dt>
 <dd>
-<div class="block">gets the user's watchlist one time for the whole page so every card can show if it is saved or watched</div>
+<div class="block">one watchlist lookup for all the movie cards</div>
 </dd>
 <dt><a href="edu/matc/omdb/SearchResults.html#getSearch()" class="member-name-link">getSearch()</a> - Method in class edu.matc.omdb.<a href="edu/matc/omdb/SearchResults.html" title="class in edu.matc.omdb">SearchResults</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="edu/matc/persistence/GenericDao.html#getSession()" class="member-name-link">getSession()</a> - Method in class edu.matc.persistence.<a href="edu/matc/persistence/GenericDao.html" title="class in edu.matc.persistence">GenericDao</a></dt>
+<dd>
+<div class="block">opens a session for a dao method</div>
+</dd>
 <dt><a href="edu/matc/persistence/SessionFactoryProvider.html#getSessionFactory()" class="member-name-link">getSessionFactory()</a> - Static method in class edu.matc.persistence.<a href="edu/matc/persistence/SessionFactoryProvider.html" title="class in edu.matc.persistence">SessionFactoryProvider</a></dt>
 <dd>
 <div class="block">Gets session factory.</div>
@@ -346,7 +362,7 @@ ex getByPropertyEqual("user", user) for one person's watchlist</div>
 <dd>&nbsp;</dd>
 <dt><a href="edu/matc/controller/SessionUser.html#getUser(javax.servlet.http.HttpServletRequest)" class="member-name-link">getUser(HttpServletRequest)</a> - Static method in class edu.matc.controller.<a href="edu/matc/controller/SessionUser.html" title="class in edu.matc.controller">SessionUser</a></dt>
 <dd>
-<div class="block">uses the user id Auth put in the session, never anything from the url or a form</div>
+<div class="block">get the user from the session, never from the form</div>
 </dd>
 <dt><a href="edu/matc/entity/User.html#getUsername()" class="member-name-link">getUsername()</a> - Method in class edu.matc.entity.<a href="edu/matc/entity/User.html" title="class in edu.matc.entity">User</a></dt>
 <dd>&nbsp;</dd>
@@ -741,6 +757,15 @@ throws a jax-rs ProcessingException or WebApplicationException if omdb can't be 
 <dt><a href="edu/matc/entity/WatchlistEntry.html#%3Cinit%3E(edu.matc.entity.User,edu.matc.entity.Movie,boolean)" class="member-name-link">WatchlistEntry(User, Movie, boolean)</a> - Constructor for class edu.matc.entity.<a href="edu/matc/entity/WatchlistEntry.html" title="class in edu.matc.entity">WatchlistEntry</a></dt>
 <dd>
 <div class="block">creates an entry for a user and a movie</div>
+</dd>
+<dt><a href="edu/matc/persistence/WatchlistEntryDao.html" class="type-name-link" title="class in edu.matc.persistence">WatchlistEntryDao</a> - Class in <a href="edu/matc/persistence/package-summary.html">edu.matc.persistence</a></dt>
+<dd>
+<div class="block">finds watchlist entries for the user who owns them
+each lookup is one query that brings the movie and the user back with the entry</div>
+</dd>
+<dt><a href="edu/matc/persistence/WatchlistEntryDao.html#%3Cinit%3E()" class="member-name-link">WatchlistEntryDao()</a> - Constructor for class edu.matc.persistence.<a href="edu/matc/persistence/WatchlistEntryDao.html" title="class in edu.matc.persistence">WatchlistEntryDao</a></dt>
+<dd>
+<div class="block">creates a dao for watchlist entries</div>
 </dd>
 <dt><a href="edu/matc/controller/ViewWatchlist.html#watchlistUrl(java.lang.String)" class="member-name-link">watchlistUrl(String)</a> - Static method in class edu.matc.controller.<a href="edu/matc/controller/ViewWatchlist.html" title="class in edu.matc.controller">ViewWatchlist</a></dt>
 <dd>

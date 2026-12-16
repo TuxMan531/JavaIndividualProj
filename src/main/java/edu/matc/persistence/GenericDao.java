@@ -53,7 +53,7 @@ public class GenericDao<T> {
 
     /**
      * gets the entities where a property equals a value
-     * ex getByPropertyEqual("user", user) for one person's watchlist
+     * ex getByPropertyEqual("imdbId", imdbId) to find a movie
      * @param propertyName the entity field to search by, the java name not the column name
      * @param value the value to match
      * @return the matching entities
@@ -114,8 +114,11 @@ public class GenericDao<T> {
         }
     }
 
-    /** @return an open session from the session factory */
-    private Session getSession() {
+    /**
+     * opens a session for a dao method
+     * @return the session to close when the method is done
+     */
+    protected Session getSession() {
         return SessionFactoryProvider.getSessionFactory().openSession();
     }
 }

@@ -21,7 +21,7 @@ for (const form of document.querySelectorAll('.watched-form')) {
     });
 }
 
-// some poster links from omdb are dead, show the same text poster.jspf uses in place of a broken image
+// some poster links from omdb are dead, show the same text poster.jsp uses in place of a broken image
 function showMissingPoster(image) {
     image.parentElement.textContent = 'No poster';
 }

@@ -1,26 +1,24 @@
 package edu.matc.controller;
 
 import edu.matc.entity.User;
-import edu.matc.persistence.GenericDao;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 
 /** finds who is signed in so every servlet gets the owner from the session the same way */
 public class SessionUser {
-    private static final GenericDao<User> USER_DAO = new GenericDao<>(User.class);
 
     /**
-     * uses the user id Auth put in the session, never anything from the url or a form
+     * get the user from the session, never from the form
      * @param req servlet request
      * @return the signed in user, or null if nobody is signed in
      */
     public static User getUser(HttpServletRequest req) {
         HttpSession session = req.getSession(false);
-        if (session == null || session.getAttribute("userId") == null) {
+        if (session == null) {
             return null;
         }
-        return USER_DAO.getById((int) session.getAttribute("userId"));
+        return (User) session.getAttribute("user");
     }
 
     /**

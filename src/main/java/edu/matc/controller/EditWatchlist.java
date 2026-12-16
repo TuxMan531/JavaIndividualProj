@@ -2,7 +2,7 @@ package edu.matc.controller;
 
 import edu.matc.entity.User;
 import edu.matc.entity.WatchlistEntry;
-import edu.matc.persistence.GenericDao;
+import edu.matc.persistence.WatchlistEntryDao;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -19,7 +19,7 @@ import java.io.IOException;
 
 public class EditWatchlist extends HttpServlet {
     private final Logger logger = LogManager.getLogger(this.getClass());
-    private final GenericDao<WatchlistEntry> entryDao = new GenericDao<>(WatchlistEntry.class);
+    private final WatchlistEntryDao entryDao = new WatchlistEntryDao();
 
     /**
      * changes the entry in the form and goes back to the watchlist view, movie page or movie card the change came from
@@ -115,13 +115,10 @@ public class EditWatchlist extends HttpServlet {
             return null;
         }
 
-        WatchlistEntry entry = entryDao.getById(id);
+        // the query only looks on the user's own watchlist, someone else's entry is never loaded
+        WatchlistEntry entry = entryDao.getByOwnerAndId(user, id);
         if (entry == null) {
-            return null;
-        }
-        if (entry.getUser().getId() != user.getId()) {
-            logger.warn("User {} tried to change entry {} on another watchlist", user.getId(), id);
-            return null;
+            logger.warn("User {} tried to change entry {} that isn't on their watchlist", user.getId(), id);
         }
         return entry;
     }

@@ -3,8 +3,8 @@ package edu.matc.controller;
 import edu.matc.entity.User;
 import edu.matc.entity.WatchlistEntry;
 import edu.matc.omdb.MovieDetails;
-import edu.matc.persistence.GenericDao;
 import edu.matc.persistence.OmdbDao;
+import edu.matc.persistence.WatchlistEntryDao;
 
 import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletException;
@@ -28,7 +28,7 @@ public class ViewWatchlist extends HttpServlet {
     static final String SAVED = "saved";
     static final String WATCHED = "watched";
 
-    private final GenericDao<WatchlistEntry> entryDao = new GenericDao<>(WatchlistEntry.class);
+    private final WatchlistEntryDao entryDao = new WatchlistEntryDao();
 
     private OmdbDao omdbDao;
 
@@ -39,7 +39,7 @@ public class ViewWatchlist extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        // use the user id from the session so changing the url can't switch accounts
+        // use the user from the session so changing the url can't switch accounts
         User user = SessionUser.getUser(req);
         if (user == null) {
             resp.sendRedirect(req.getContextPath() + "/logIn");
@@ -91,10 +91,10 @@ public class ViewWatchlist extends HttpServlet {
 
     /**
      * @param user the signed in user
-     * @return every entry on that user's watchlist, saved and watched
+     * @return every entry on that user's watchlist, saved and watched, from one query
      */
     List<WatchlistEntry> getEntries(User user) {
-        return entryDao.getByPropertyEqual("user", user);
+        return entryDao.getByOwner(user);
     }
 
     /**

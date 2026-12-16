@@ -12,12 +12,14 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** tests watchlist entries going through the generic dao */
+/** tests watchlist entries going through the watchlist entry dao */
 class WatchlistEntryDaoTest {
 
-    GenericDao<WatchlistEntry> dao;
+    WatchlistEntryDao dao;
     GenericDao<User> userDao;
     GenericDao<Movie> movieDao;
+    User moviefan1;
+    User moviefan2;
 
     /** puts the test database back to the sample data and makes the daos, FOR EACH test */
     @BeforeEach
@@ -25,9 +27,14 @@ class WatchlistEntryDaoTest {
         Database database = Database.getInstance();
         database.runSQL("cleandb.sql");
 
-        dao = new GenericDao<>(WatchlistEntry.class);
+        dao = new WatchlistEntryDao();
         userDao = new GenericDao<>(User.class);
         movieDao = new GenericDao<>(Movie.class);
+        // the owners for the find tests are made here like the ones in cleandb.sql, not read with a dao
+        moviefan1 = new User("moviefan1");
+        moviefan1.setId(1);
+        moviefan2 = new User("moviefan2");
+        moviefan2.setId(2);
     }
 
     /** verifies a sample entry comes back with its user and movie */
@@ -53,10 +60,88 @@ class WatchlistEntryDaoTest {
     /** verifies one user's entries can be found by the user */
     @Test
     void findsEntriesForUser() {
-        User user = new User("moviefan1");
-        user.setId(1);
-        List<WatchlistEntry> entries = dao.getByPropertyEqual("user", user);
+        List<WatchlistEntry> entries = dao.getByOwner(moviefan1);
         assertEquals(2, entries.size()); // moviefan1 has dune and the matrix
+    }
+
+    /** verifies each of the owner's entries comes back with its movie and its user already loaded */
+    @Test
+    void findsOwnersEntriesWithMovieAndUser() {
+        List<WatchlistEntry> entries = dao.getByOwner(moviefan1);
+        assertEquals(2, entries.size());
+        for (WatchlistEntry entry : entries) {
+            assertEquals(moviefan1, entry.getUser());
+            if (entry.getId() == 1) {
+                assertEquals("tt1160419", entry.getMovie().getImdbId());
+                assertFalse(entry.isWatched());
+            } else {
+                assertEquals(2, entry.getId());
+                assertEquals("The Matrix", entry.getMovie().getTitle());
+                assertTrue(entry.isWatched());
+            }
+        }
+    }
+
+    /** verifies a user without any entries gets an empty list, user 3 isn't in cleandb.sql */
+    @Test
+    void findsNoEntriesForUnknownOwner() {
+        User user = new User("nobody");
+        user.setId(3);
+        assertTrue(dao.getByOwner(user).isEmpty());
+    }
+
+    /** verifies the id and the username both have to match, so a wrong name on user 1 finds nothing */
+    @Test
+    void findsNothingWhenUsernameDoesNotMatchId() {
+        User user = new User("moviefan2");
+        user.setId(1);
+        assertTrue(dao.getByOwner(user).isEmpty());
+        assertNull(dao.getByOwnerAndImdbId(user, "tt1160419"));
+        assertNull(dao.getByOwnerAndId(user, 1));
+    }
+
+    /** verifies one movie is found on the owner's watchlist by its imdb id, entry 2 is moviefan1's watched matrix */
+    @Test
+    void findsOwnersEntryByImdbId() {
+        WatchlistEntry entry = dao.getByOwnerAndImdbId(moviefan1, "tt0133093");
+        assertNotNull(entry);
+        assertEquals(2, entry.getId());
+        assertEquals("The Matrix", entry.getMovie().getTitle());
+        assertEquals(moviefan1, entry.getUser());
+        assertTrue(entry.isWatched());
+    }
+
+    /** verifies each owner gets their own entry for a movie they both saved */
+    @Test
+    void findsEachOwnersEntryByImdbId() {
+        assertEquals(1, dao.getByOwnerAndImdbId(moviefan1, "tt1160419").getId());
+        assertEquals(3, dao.getByOwnerAndImdbId(moviefan2, "tt1160419").getId());
+    }
+
+    /** verifies a movie that isn't on the owner's watchlist isn't found, even when someone else saved it */
+    @Test
+    void doesNotFindUnsavedMovieByImdbId() {
+        assertNull(dao.getByOwnerAndImdbId(moviefan2, "tt0133093")); // the matrix is on moviefan1's list
+        assertNull(dao.getByOwnerAndImdbId(moviefan1, "tt0087182")); // dune (1984), they saved the 2021 one
+        assertNull(dao.getByOwnerAndImdbId(moviefan1, "tt9999999"));
+    }
+
+    /** verifies an entry is found by its id for the user who owns it */
+    @Test
+    void findsOwnersEntryById() {
+        WatchlistEntry entry = dao.getByOwnerAndId(moviefan1, 2);
+        assertNotNull(entry);
+        assertEquals(2, entry.getId());
+        assertEquals("The Matrix", entry.getMovie().getTitle());
+        assertEquals(moviefan1, entry.getUser());
+    }
+
+    /** verifies an entry id on someone else's watchlist or one that isn't in the table isn't found */
+    @Test
+    void doesNotFindEntryByIdForAnotherOwner() {
+        assertNull(dao.getByOwnerAndId(moviefan1, 3)); // entry 3 is moviefan2's
+        assertNull(dao.getByOwnerAndId(moviefan2, 1));
+        assertNull(dao.getByOwnerAndId(moviefan1, 999));
     }
 
     /** verifies a new entry saves and can be read back */
@@ -86,7 +171,7 @@ class WatchlistEntryDaoTest {
         User user = userDao.getById(1);
         WatchlistEntry duplicateEntry = new WatchlistEntry(user, movieDao.getById(1), false);
         assertThrows(ConstraintViolationException.class, () -> dao.insert(duplicateEntry));
-        assertEquals(2, dao.getByPropertyEqual("user", user).size()); // still 2
+        assertEquals(2, dao.getByOwner(user).size()); // still 2
     }
 
     /** verifies an entry can be marked as watched and it persists */
@@ -122,12 +207,10 @@ class WatchlistEntryDaoTest {
     /** verifies searching by user only gives back that user's entries */
     @Test
     void showsOnlyThatUsersEntries() {
-        User user = new User("moviefan2");
-        user.setId(2);
-        List<WatchlistEntry> entries = dao.getByPropertyEqual("user", user);
+        List<WatchlistEntry> entries = dao.getByOwner(moviefan2);
         assertEquals(1, entries.size());
         assertEquals(3, entries.get(0).getId());
-        assertEquals(user, entries.get(0).getUser());
+        assertEquals(moviefan2, entries.get(0).getUser());
     }
 
     /** verifies marking one user's entry watched leaves the other user's entry for the same movie unwatched */

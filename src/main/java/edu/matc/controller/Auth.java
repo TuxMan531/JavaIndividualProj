@@ -102,14 +102,15 @@ public class Auth extends HttpServlet {
         } else {
             try {
                 String sub = validate(getIdToken(buildAuthRequest(authCode)));
-                int userId = findOrCreateUserId(sub);
+                User user = findOrCreateUser(sub);
                 String moviePage = (String) req.getSession().getAttribute("moviePage");
                 if (moviePage != null) {
                     destination = moviePage;
                 }
                 // start fresh so the old session id no longer works
                 req.getSession().invalidate();
-                req.getSession().setAttribute("userId", userId);
+                // the user stays in the new session, so the other servlets don't look it up again
+                req.getSession().setAttribute("user", user);
                 req.getSession().setAttribute("formToken", UUID.randomUUID().toString());
             } catch (JWTVerificationException e) {
                 logger.error("The id token did not pass verification: " + e.getMessage());
@@ -255,13 +256,15 @@ public class Auth extends HttpServlet {
     /**
      * uses the cognito sub as the username so each account only gets one row
      * @param sub the sub from a verified id token
-     * @return the id of that user in my database
+     * @return that user from my database, added first if this is their first log in
      */
-    int findOrCreateUserId(String sub) {
+    User findOrCreateUser(String sub) {
         List<User> users = userDao.getByPropertyEqual("username", sub);
         if (!users.isEmpty()) {
-            return users.get(0).getId();
+            return users.get(0);
         }
-        return userDao.insert(new User(sub));
+        User user = new User(sub);
+        userDao.insert(user); // the insert puts the new id in the user
+        return user;
     }
 }

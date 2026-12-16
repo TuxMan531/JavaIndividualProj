@@ -84,7 +84,7 @@ initTheme();
 <li><a href="#init()" tabindex="0">init()</a></li>
 <li><a href="#doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)" tabindex="0">doGet(HttpServletRequest, HttpServletResponse)</a></li>
 <li><a href="#validate(java.lang.String)" tabindex="0">validate(String)</a></li>
-<li><a href="#findOrCreateUserId(java.lang.String)" tabindex="0">findOrCreateUserId(String)</a></li>
+<li><a href="#findOrCreateUser(java.lang.String)" tabindex="0">findOrCreateUser(String)</a></li>
 </ol>
 </li>
 </ol>
@@ -187,8 +187,8 @@ initTheme();
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">trades the auth code for an id token and starts a session for that user</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>(package private) int</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#findOrCreateUserId(java.lang.String)" class="member-name-link">findOrCreateUserId</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>&nbsp;sub)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>(package private) <a href="../entity/User.html" title="class in edu.matc.entity">User</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#findOrCreateUser(java.lang.String)" class="member-name-link">findOrCreateUser</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>&nbsp;sub)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">uses the cognito sub as the username so each account only gets one row</div>
 </div>
@@ -362,16 +362,16 @@ initTheme();
 </section>
 </li>
 <li>
-<section class="detail" id="findOrCreateUserId(java.lang.String)">
-<h3>findOrCreateUserId</h3>
+<section class="detail" id="findOrCreateUser(java.lang.String)">
+<h3>findOrCreateUser</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="return-type">int</span>&nbsp;<span class="element-name">findOrCreateUserId</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>&nbsp;sub)</span></div>
+<div class="member-signature"><span class="return-type"><a href="../entity/User.html" title="class in edu.matc.entity">User</a></span>&nbsp;<span class="element-name">findOrCreateUser</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>&nbsp;sub)</span></div>
 <div class="block">uses the cognito sub as the username so each account only gets one row</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>sub</code> - the sub from a verified id token</dd>
 <dt>Returns:</dt>
-<dd>the id of that user in my database</dd>
+<dd>that user from my database, added first if this is their first log in</dd>
 </dl>
 </div>
 </section>

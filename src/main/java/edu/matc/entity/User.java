@@ -3,17 +3,22 @@ package edu.matc.entity;
 import org.hibernate.annotations.GenericGenerator;
 
 import jakarta.persistence.*;
+import java.io.Serializable;
 import java.util.Objects;
 
 /** a person who keeps a watchlist in movie hunter */
 @Entity(name = "User")
 @Table(name = "user")
-public class User {
+public class User implements Serializable {
+    private static final long serialVersionUID = 1L;
+
+    /** the id in my database */
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO, generator = "native")
     @GenericGenerator(name = "native", strategy = "native")
     private int id;
 
+    /** the sub from cognito */
     private String username;
 
     /** creates an empty user for hibernate */

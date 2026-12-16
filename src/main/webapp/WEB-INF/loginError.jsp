@@ -2,9 +2,9 @@
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <!doctype html>
 <html lang="en">
-<%@include file="/WEB-INF/head.jspf"%>
+<c:import url="/WEB-INF/head.jsp"/>
 <body>
-  <%@include file="/WEB-INF/navigation.jspf"%>
+  <c:import url="/WEB-INF/navigation.jsp"/>
   <main class="wrap">
     <h1>Couldn't sign in</h1>
     <p><c:out value="${errorMessage}"/></p>

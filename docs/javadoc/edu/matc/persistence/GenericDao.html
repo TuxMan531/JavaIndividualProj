@@ -75,6 +75,7 @@ initTheme();
 <li><a href="#insert(T)" tabindex="0">insert(T)</a></li>
 <li><a href="#update(T)" tabindex="0">update(T)</a></li>
 <li><a href="#delete(T)" tabindex="0">delete(T)</a></li>
+<li><a href="#getSession()" tabindex="0">getSession()</a></li>
 </ol>
 </li>
 </ol>
@@ -91,6 +92,10 @@ initTheme();
 <dl class="notes">
 <dt>Type Parameters:</dt>
 <dd><span id="type-param-T"><code>T</code> - the type of entity this dao works with</span></dd>
+</dl>
+<dl class="notes">
+<dt>Direct Known Subclasses:</dt>
+<dd><code><a href="WatchlistEntryDao.html" title="class in edu.matc.persistence">WatchlistEntryDao</a></code></dd>
 </dl>
 <hr>
 <div class="horizontal-scroll">
@@ -146,16 +151,21 @@ based on the GenericDao from the week 5 course video</div>
  <a href="https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/lang/Object.html" title="class in java.lang" class="external-link">Object</a>&nbsp;value)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">gets the entities where a property equals a value
-ex getByPropertyEqual("user", user) for one person's watchlist</div>
+ex getByPropertyEqual("imdbId", imdbId) to find a movie</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#insert(T)" class="member-name-link">insert</a><wbr>(<a href="#type-param-T" title="type parameter in GenericDao">T</a>&nbsp;entity)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected org.hibernate.Session</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSession()" class="member-name-link">getSession</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">opens a session for a dao method</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#insert(T)" class="member-name-link">insert</a><wbr>(<a href="#type-param-T" title="type parameter in GenericDao">T</a>&nbsp;entity)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">inserts a new entity</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#update(T)" class="member-name-link">update</a><wbr>(<a href="#type-param-T" title="type parameter in GenericDao">T</a>&nbsp;entity)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#update(T)" class="member-name-link">update</a><wbr>(<a href="#type-param-T" title="type parameter in GenericDao">T</a>&nbsp;entity)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">updates an entity</div>
 </div>
 </div>
@@ -230,7 +240,7 @@ ex getByPropertyEqual("user", user) for one person's watchlist</div>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/List.html" title="interface in java.util" class="external-link">List</a>&lt;<a href="#type-param-T" title="type parameter in GenericDao">T</a>&gt;</span>&nbsp;<span class="element-name">getByPropertyEqual</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/lang/String.html" title="class in java.lang" class="external-link">String</a>&nbsp;propertyName,
  <a href="https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/lang/Object.html" title="class in java.lang" class="external-link">Object</a>&nbsp;value)</span></div>
 <div class="block">gets the entities where a property equals a value
-ex getByPropertyEqual("user", user) for one person's watchlist</div>
+ex getByPropertyEqual("imdbId", imdbId) to find a movie</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>propertyName</code> - the entity field to search by, the java name not the column name</dd>
@@ -278,6 +288,19 @@ ex getByPropertyEqual("user", user) for one person's watchlist</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>entity</code> - the entity to delete</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="getSession()">
+<h3>getSession</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">org.hibernate.Session</span>&nbsp;<span class="element-name">getSession</span>()</div>
+<div class="block">opens a session for a dao method</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the session to close when the method is done</dd>
 </dl>
 </div>
 </section>

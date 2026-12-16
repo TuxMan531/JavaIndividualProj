@@ -2,10 +2,10 @@
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <!doctype html>
 <html lang="en">
-<c:set var="currentPage" value="movie"/>
-<%@include file="/WEB-INF/head.jspf"%>
+<c:set var="currentPage" value="movie" scope="request"/>
+<c:import url="/WEB-INF/head.jsp"/>
 <body>
-  <%@include file="/WEB-INF/navigation.jspf"%>
+  <c:import url="/WEB-INF/navigation.jsp"/>
   <main class="wrap">
     <a class="back" href="<c:out value="${backUrl}"/>">
       <c:choose>
@@ -17,8 +17,8 @@
     <c:choose>
       <c:when test="${not empty movie}">
         <article class="movie-page">
-          <c:set var="poster" value="${movie.poster}"/>
-          <%@include file="/WEB-INF/poster.jspf"%>
+          <c:set var="poster" value="${movie.poster}" scope="request"/>
+          <c:import url="/WEB-INF/poster.jsp"/>
           <div class="movie-body">
             <h1>
               <c:out value="${movie.title}"/>
@@ -34,8 +34,8 @@
                 <p class="movie-status">On your watchlist &middot; ${entry.watched ? 'Watched' : 'Not watched yet'}</p>
                 <div class="movie-buttons">
                   <form action="editWatchlist" method="post">
-                    <%@include file="/WEB-INF/formToken.jspf"%>
-                    <%@include file="/WEB-INF/movieFields.jspf"%>
+                    <c:import url="/WEB-INF/formToken.jsp"/>
+                    <c:import url="/WEB-INF/movieFields.jsp"/>
                     <input type="hidden" name="entryId" value="${entry.id}">
                     <input type="hidden" name="action" value="setWatched">
                     <c:choose>
@@ -50,24 +50,24 @@
                     </c:choose>
                   </form>
                   <form action="editWatchlist" method="post">
-                    <%@include file="/WEB-INF/formToken.jspf"%>
-                    <%@include file="/WEB-INF/movieFields.jspf"%>
+                    <c:import url="/WEB-INF/formToken.jsp"/>
+                    <c:import url="/WEB-INF/movieFields.jsp"/>
                     <input type="hidden" name="entryId" value="${entry.id}">
                     <input type="hidden" name="action" value="remove">
                     <button class="remove-button">Remove from watchlist</button>
                   </form>
                 </div>
               </c:when>
-              <c:when test="${not empty sessionScope.userId}">
+              <c:when test="${not empty sessionScope.user}">
                 <div class="movie-buttons">
                   <form class="save-form" action="saveMovie" method="post">
-                    <%@include file="/WEB-INF/formToken.jspf"%>
-                    <%@include file="/WEB-INF/movieFields.jspf"%>
+                    <c:import url="/WEB-INF/formToken.jsp"/>
+                    <c:import url="/WEB-INF/movieFields.jsp"/>
                     <button class="primary save"><span>Save to watchlist</span></button>
                   </form>
                   <form class="save-form" action="saveMovie" method="post">
-                    <%@include file="/WEB-INF/formToken.jspf"%>
-                    <%@include file="/WEB-INF/movieFields.jspf"%>
+                    <c:import url="/WEB-INF/formToken.jsp"/>
+                    <c:import url="/WEB-INF/movieFields.jsp"/>
                     <input type="hidden" name="watched" value="true">
                     <button class="watch"><span>Mark as watched</span></button>
                   </form>

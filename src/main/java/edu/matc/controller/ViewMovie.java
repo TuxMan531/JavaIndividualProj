@@ -3,8 +3,8 @@ package edu.matc.controller;
 import edu.matc.entity.User;
 import edu.matc.entity.WatchlistEntry;
 import edu.matc.omdb.MovieDetails;
-import edu.matc.persistence.GenericDao;
 import edu.matc.persistence.OmdbDao;
+import edu.matc.persistence.WatchlistEntryDao;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -29,7 +29,7 @@ import java.util.UUID;
 
 public class ViewMovie extends HttpServlet {
     private final Logger logger = LogManager.getLogger(this.getClass());
-    private final GenericDao<WatchlistEntry> entryDao = new GenericDao<>(WatchlistEntry.class);
+    private final WatchlistEntryDao entryDao = new WatchlistEntryDao();
 
     private OmdbDao omdbDao;
     private MovieCache movieCache;
@@ -215,7 +215,7 @@ public class ViewMovie extends HttpServlet {
     }
 
     /**
-     * looks for the movie on the user's own watchlist so the page can show its status
+     * looks for only this movie on the user's own watchlist so the page can show its status
      * @param user the signed in user, null when nobody is signed in
      * @param imdbId the imdb id of the movie on the page
      * @return the user's entry for that movie, or null when they haven't saved it
@@ -224,11 +224,6 @@ public class ViewMovie extends HttpServlet {
         if (user == null) {
             return null;
         }
-        for (WatchlistEntry entry : entryDao.getByPropertyEqual("user", user)) {
-            if (imdbId.equals(entry.getMovie().getImdbId())) {
-                return entry;
-            }
-        }
-        return null;
+        return entryDao.getByOwnerAndImdbId(user, imdbId);
     }
 }

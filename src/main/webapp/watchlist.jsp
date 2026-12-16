@@ -2,10 +2,10 @@
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <!doctype html>
 <html lang="en">
-<c:set var="currentPage" value="watchlist"/>
-<%@include file="/WEB-INF/head.jspf"%>
+<c:set var="currentPage" value="watchlist" scope="request"/>
+<c:import url="/WEB-INF/head.jsp"/>
 <body>
-  <%@include file="/WEB-INF/navigation.jspf"%>
+  <c:import url="/WEB-INF/navigation.jsp"/>
   <main class="wrap watchlist">
     <h1>Watchlist</h1>
     <div class="watchlist-views" role="group" aria-label="Watchlist views">
@@ -34,8 +34,8 @@
           <c:forEach var="entry" items="${entries}">
             <li class="watchlist-entry">
               <c:set var="posterKey" value="poster.${entry.movie.imdbId}"/>
-              <c:set var="poster" value="${sessionScope[posterKey]}"/>
-              <%@include file="/WEB-INF/poster.jspf"%>
+              <c:set var="poster" value="${sessionScope[posterKey]}" scope="request"/>
+              <c:import url="/WEB-INF/poster.jsp"/>
               <div class="entry-info">
                 <c:url var="movieUrl" value="/movie">
                   <c:param name="id" value="${entry.movie.imdbId}"/>
@@ -47,7 +47,7 @@
                 <h2><a href="<c:out value="${movieUrl}"/>"><c:out value="${entry.movie.title}"/></a> <span class="year">${entry.movie.releaseYear}</span></h2>
                 <%-- script.js submits the form when the box changes --%>
                 <form class="watched-form" action="editWatchlist" method="post">
-                  <%@include file="/WEB-INF/formToken.jspf"%>
+                  <c:import url="/WEB-INF/formToken.jsp"/>
                   <input type="hidden" name="view" value="${view}">
                   <input type="hidden" name="entryId" value="${entry.id}">
                   <input type="hidden" name="action" value="setWatched">
@@ -59,7 +59,7 @@
                 </form>
               </div>
               <form class="remove-form" action="editWatchlist" method="post">
-                <%@include file="/WEB-INF/formToken.jspf"%>
+                <c:import url="/WEB-INF/formToken.jsp"/>
                 <input type="hidden" name="view" value="${view}">
                 <input type="hidden" name="entryId" value="${entry.id}">
                 <input type="hidden" name="action" value="remove">

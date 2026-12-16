@@ -1,3 +1,5 @@
+<%@page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8"%>
+<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <header>
   <div class="wrap">
     <a class="brand" href="index.html">
@@ -9,9 +11,9 @@
       <a href="watchlist" ${currentPage == 'watchlist' ? 'aria-current="page"' : ''}>Watchlist</a>
     </nav>
     <c:choose>
-      <c:when test="${not empty sessionScope.userId}">
+      <c:when test="${not empty sessionScope.user}">
         <form action="logOut" method="post">
-          <%@include file="/WEB-INF/formToken.jspf"%>
+          <c:import url="/WEB-INF/formToken.jsp"/>
           <button>Sign out</button>
         </form>
       </c:when>

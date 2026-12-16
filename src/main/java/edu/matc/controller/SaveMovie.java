@@ -6,6 +6,7 @@ import edu.matc.entity.WatchlistEntry;
 import edu.matc.omdb.MovieDetails;
 import edu.matc.persistence.GenericDao;
 import edu.matc.persistence.OmdbDao;
+import edu.matc.persistence.WatchlistEntryDao;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.hibernate.exception.ConstraintViolationException;
@@ -28,7 +29,7 @@ import java.util.List;
 public class SaveMovie extends HttpServlet {
     private final Logger logger = LogManager.getLogger(this.getClass());
     private final GenericDao<Movie> movieDao = new GenericDao<>(Movie.class);
-    private final GenericDao<WatchlistEntry> entryDao = new GenericDao<>(WatchlistEntry.class);
+    private final WatchlistEntryDao entryDao = new WatchlistEntryDao();
 
     private OmdbDao omdbDao;
     private MovieCache movieCache;
@@ -130,19 +131,17 @@ public class SaveMovie extends HttpServlet {
      * @param watched true to save it as already watched
      */
     void saveToWatchlist(User user, MovieDetails details, boolean watched) {
-        Movie movie = findOrCreateMovie(details);
-
-        for (WatchlistEntry entry : entryDao.getByPropertyEqual("user", user)) {
-            if (entry.getMovie().getId() == movie.getId()) {
-                // already saved, a plain save leaves the entry the way it is
-                if (watched && !entry.isWatched()) {
-                    entry.setWatched(true);
-                    entryDao.update(entry);
-                }
-                return;
+        WatchlistEntry entry = entryDao.getByOwnerAndImdbId(user, details.getImdbID());
+        if (entry != null) {
+            // already saved, a plain save leaves the entry the way it is
+            if (watched && !entry.isWatched()) {
+                entry.setWatched(true);
+                entryDao.update(entry);
             }
+            return;
         }
 
+        Movie movie = findOrCreateMovie(details);
         try {
             entryDao.insert(new WatchlistEntry(user, movie, watched));
         } catch (ConstraintViolationException e) {

@@ -5,8 +5,8 @@ import edu.matc.entity.WatchlistEntry;
 import edu.matc.omdb.MovieDetails;
 import edu.matc.omdb.SearchItem;
 import edu.matc.omdb.SearchResults;
-import edu.matc.persistence.GenericDao;
 import edu.matc.persistence.OmdbDao;
+import edu.matc.persistence.WatchlistEntryDao;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -41,7 +41,7 @@ public class Discover extends HttpServlet {
     static final int REFRESH_MINUTES = 5;
 
     private final Logger logger = LogManager.getLogger(this.getClass());
-    private final GenericDao<WatchlistEntry> entryDao = new GenericDao<>(WatchlistEntry.class);
+    private final WatchlistEntryDao entryDao = new WatchlistEntryDao();
 
     private OmdbDao omdbDao;
     private MovieCatalog catalog;
@@ -305,14 +305,14 @@ public class Discover extends HttpServlet {
     }
 
     /**
-     * gets the user's watchlist one time for the whole page so every card can show if it is saved or watched
+     * one watchlist lookup for all the movie cards
      * @param user the signed in user, null when nobody is signed in
      * @return that user's watchlist entries by imdb id
      */
     Map<String, WatchlistEntry> getSavedEntries(User user) {
         Map<String, WatchlistEntry> savedEntries = new HashMap<>();
         if (user != null) {
-            for (WatchlistEntry entry : entryDao.getByPropertyEqual("user", user)) {
+            for (WatchlistEntry entry : entryDao.getByOwner(user)) {
                 savedEntries.put(entry.getMovie().getImdbId(), entry);
             }
         }
