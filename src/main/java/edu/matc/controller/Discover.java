@@ -21,38 +21,89 @@ import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
-/** the home page, shows the featured movies or the results of a title search */
+/** the home page, shows the rows of movies or the results of a title search */
 @WebServlet(
-        urlPatterns = {"/index.html"}
+        urlPatterns = {"/index.html"},
+        loadOnStartup = 2 // after application startup, it makes the omdb client this one needs
 )
 
 public class Discover extends HttpServlet {
     static final int MAX_QUERY_LENGTH = 100;
-    private static final long FEATURED_RETRY_WAIT = 5 * 60 * 1000; // five minutes in milliseconds
-
-    // interstellar, the matrix, the dark knight, the shawshank redemption and dune (2021)
-    private static final List<String> FEATURED_IMDB_IDS =
-            List.of("tt0816692", "tt0133093", "tt0468569", "tt0111161", "tt1160419");
+    static final int REFRESH_MINUTES = 5;
 
     private final Logger logger = LogManager.getLogger(this.getClass());
     private final GenericDao<WatchlistEntry> entryDao = new GenericDao<>(WatchlistEntry.class);
 
     private OmdbDao omdbDao;
-    private List<MovieDetails> featuredMovies = new ArrayList<>();
-    private long nextFeaturedLookup;
+    private MovieCatalog catalog;
+    private ScheduledExecutorService refresher;
 
+    // the last rows the catalog had movies in, visitors read this instead of waiting on the catalog
+    private volatile Map<String, List<MovieDetails>> movieRows;
+
+    /** looks the rows up in the background right away, then checks every few minutes if they need a new lookup */
     @Override
     public void init() {
         omdbDao = (OmdbDao) getServletContext().getAttribute("omdbDao");
+        catalog = new MovieCatalog(omdbDao);
+
+        refresher = Executors.newSingleThreadScheduledExecutor();
+        refresher.scheduleWithFixedDelay(new Runnable() {
+            @Override
+            public void run() {
+                refreshRows();
+            }
+        }, 0, REFRESH_MINUTES, TimeUnit.MINUTES);
+    }
+
+    /** stop the background lookups when tomcat stops the app */
+    @Override
+    public void destroy() {
+        if (refresher != null) {
+            refresher.shutdownNow();
+        }
+        super.destroy();
     }
 
     /**
-     * shows the featured movies, or the search results when there is a title in q
+     * asks the catalog for the rows and keeps them for the visitors, the catalog only goes to omdb
+     * when the day changed or a failed lookup can be tried again
+     */
+    void refreshRows() {
+        try {
+            Map<String, List<MovieDetails>> rows = catalog.getRows();
+            if (!rows.isEmpty()) {
+                movieRows = rows;
+            }
+        } catch (RuntimeException e) {
+            // an exception that gets out would stop every later run
+            logger.error("Cannot refresh the discover rows", e);
+        }
+    }
+
+    /**
+     * @return the rows kept by the last refresh, or the catalog's own when the first refresh isn't done yet
+     */
+    Map<String, List<MovieDetails>> getMovieRows() {
+        Map<String, List<MovieDetails>> rows = movieRows;
+        if (rows == null) {
+            // the catalog is synchronized, so this waits on a lookup that is already running
+            rows = catalog.getRows();
+        }
+        return rows;
+    }
+
+    /**
+     * shows the rows of movies, or the search results when there is a title in q
      * @param req servlet request
      * @param resp servlet response
      * @throws ServletException if the page can't be shown
@@ -64,7 +115,9 @@ public class Discover extends HttpServlet {
         String query = cleanQuery(req.getParameter("q"));
 
         if (query.isEmpty()) {
-            req.setAttribute("featuredMovies", getFeaturedMovies());
+            req.setAttribute("movieRows", getMovieRows());
+            req.setAttribute("hotRow", MovieCatalog.HOT);
+            req.setAttribute("hotMonths", MovieCatalog.HOT_MONTHS);
         } else {
             req.setAttribute("searched", true);
             req.setAttribute("query", query);
@@ -80,9 +133,9 @@ public class Discover extends HttpServlet {
             }
         }
 
-        req.setAttribute("savedImdbIds", getSavedImdbIds(user));
+        req.setAttribute("savedEntries", getSavedEntries(user));
         if (user != null) {
-            // the saved labels are personal, keep them off the back button after a log out
+            // the saved and watched icons are personal, keep them off the back button after a log out
             resp.setHeader("Cache-Control", "no-store");
         }
         req.getRequestDispatcher("/WEB-INF/index.jsp").forward(req, resp);
@@ -142,35 +195,6 @@ public class Discover extends HttpServlet {
             logger.error("The omdb search failed");
             req.setAttribute("searchFailed", true);
         }
-    }
-
-    /**
-     * looks the featured movies up the first time they are needed and keeps them for later visits
-     * @return the featured movies omdb answered with, in the order they are listed above
-     */
-    private synchronized List<MovieDetails> getFeaturedMovies() {
-        boolean haveAllMovies = featuredMovies.size() == FEATURED_IMDB_IDS.size();
-        if (haveAllMovies || System.currentTimeMillis() < nextFeaturedLookup) {
-            return featuredMovies;
-        }
-
-        Map<String, MovieDetails> details = omdbDao.getByImdbIds(FEATURED_IMDB_IDS);
-        List<MovieDetails> movies = new ArrayList<>();
-        for (String imdbId : FEATURED_IMDB_IDS) {
-            MovieDetails movie = details.get(imdbId);
-            if (movie != null) {
-                movie.setPoster(cleanPoster(movie.getPoster()));
-                movie.setPlot(cleanPlot(movie.getPlot()));
-                movies.add(movie);
-            }
-        }
-        featuredMovies = movies;
-
-        if (movies.size() < FEATURED_IMDB_IDS.size()) {
-            // omdb is having trouble, wait a while so every visit isn't slowed down by another try
-            nextFeaturedLookup = System.currentTimeMillis() + FEATURED_RETRY_WAIT;
-        }
-        return featuredMovies;
     }
 
     /**
@@ -262,7 +286,7 @@ public class Discover extends HttpServlet {
      * @param poster the poster omdb sent
      * @return the poster url, or null when omdb sent N/A or something that isn't an https link
      */
-    String cleanPoster(String poster) {
+    static String cleanPoster(String poster) {
         if (poster == null || !poster.startsWith("https://")) {
             return null;
         }
@@ -273,7 +297,7 @@ public class Discover extends HttpServlet {
      * @param plot the plot omdb sent
      * @return the plot, or null when omdb doesn't have one
      */
-    String cleanPlot(String plot) {
+    static String cleanPlot(String plot) {
         if (plot == null || plot.isBlank() || plot.equals("N/A")) {
             return null;
         }
@@ -281,17 +305,17 @@ public class Discover extends HttpServlet {
     }
 
     /**
-     * finds the movies the user already saved so their cards can say so
+     * gets the user's watchlist one time for the whole page so every card can show if it is saved or watched
      * @param user the signed in user, null when nobody is signed in
-     * @return the imdb ids on that user's watchlist
+     * @return that user's watchlist entries by imdb id
      */
-    Set<String> getSavedImdbIds(User user) {
-        Set<String> savedImdbIds = new HashSet<>();
+    Map<String, WatchlistEntry> getSavedEntries(User user) {
+        Map<String, WatchlistEntry> savedEntries = new HashMap<>();
         if (user != null) {
             for (WatchlistEntry entry : entryDao.getByPropertyEqual("user", user)) {
-                savedImdbIds.add(entry.getMovie().getImdbId());
+                savedEntries.put(entry.getMovie().getImdbId(), entry);
             }
         }
-        return savedImdbIds;
+        return savedEntries;
     }
 }

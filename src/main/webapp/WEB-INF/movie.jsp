@@ -41,11 +41,11 @@
                     <c:choose>
                       <c:when test="${entry.watched}">
                         <%-- no watched field means not watched, the same as an unchecked box on the watchlist --%>
-                        <button>Mark as unwatched</button>
+                        <button class="watched">Mark as unwatched</button>
                       </c:when>
                       <c:otherwise>
                         <input type="hidden" name="watched" value="true">
-                        <button>Mark as watched</button>
+                        <button class="watch">Mark as watched</button>
                       </c:otherwise>
                     </c:choose>
                   </form>
@@ -63,13 +63,13 @@
                   <form class="save-form" action="saveMovie" method="post">
                     <%@include file="/WEB-INF/formToken.jspf"%>
                     <%@include file="/WEB-INF/movieFields.jspf"%>
-                    <button class="primary"><span>Save to watchlist</span></button>
+                    <button class="primary save"><span>Save to watchlist</span></button>
                   </form>
                   <form class="save-form" action="saveMovie" method="post">
                     <%@include file="/WEB-INF/formToken.jspf"%>
                     <%@include file="/WEB-INF/movieFields.jspf"%>
                     <input type="hidden" name="watched" value="true">
-                    <button><span>Mark as watched</span></button>
+                    <button class="watch"><span>Mark as watched</span></button>
                   </form>
                 </div>
               </c:when>
@@ -81,7 +81,7 @@
                   <c:param name="from" value="${from}"/>
                 </c:url>
                 <div class="movie-buttons">
-                  <a class="button primary" href="<c:out value="${login}"/>">Sign in to save</a>
+                  <a class="button primary save" href="<c:out value="${login}"/>">Sign in to save</a>
                 </div>
               </c:otherwise>
             </c:choose>

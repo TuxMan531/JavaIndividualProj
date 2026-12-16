@@ -18,10 +18,10 @@ body {
 }
 .wrap { max-width: 1248px; margin: auto; padding: 0 24px; }
 main.wrap { padding-block: 24px 48px; overflow-wrap: anywhere; }
-h1, h2, p { margin: 0; }
-h1, h2 { line-height: 1.25; letter-spacing: -.02em; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { line-height: 1.25; letter-spacing: -.02em; }
 h1 { font-size: 24px; }
-h2 { font-size: 20px; }
+h2, h3 { font-size: 20px; }
 p { color: var(--muted); }
 a { color: inherit; }
 a:hover { color: var(--accent); }
@@ -101,13 +101,15 @@ header .button, header button { min-height: 36px; padding-block: 6px; }
 .retry, .notice { margin-top: 16px; }
 .notice { color: var(--accent); }
 
-/* the view buttons switch between posters and a list with plots */
+/* the view buttons switch between posters and a list with plots, the arrows move a row of posters */
 .section-header { display: flex; align-items: center; justify-content: space-between; }
 .section-header p { margin: 0; font-size: 15px; }
-.views:not([hidden]) { display: flex; gap: 4px; }
-.views button { min-height: 36px; width: 36px; padding: 0; border: 0; color: var(--muted); }
+.views:not([hidden]), .shelf-buttons:not([hidden]) { display: flex; gap: 4px; }
+.views button, .shelf-buttons button { min-height: 36px; width: 36px; padding: 0; border: 0; color: var(--muted); }
 .views button[aria-pressed=true] { color: var(--accent); }
-.views button::before {
+.shelf-buttons button { min-height: 40px; width: 40px; }
+.shelf-buttons button[aria-disabled=true] { background: transparent; color: var(--muted); opacity: .35; cursor: default; }
+.views button::before, .shelf-buttons button::before {
     content: "";
     width: 18px;
     height: 18px;
@@ -115,6 +117,8 @@ header .button, header button { min-height: 36px; padding-block: 6px; }
     mask: url("images/grid.png") center / contain no-repeat;
 }
 .views button:last-child::before { mask-image: url("images/list.png"); }
+.shelf-buttons button:first-child::before { mask-image: url("images/previous.png"); }
+.shelf-buttons button:last-child::before { mask-image: url("images/next.png"); }
 
 /* movie titles and posters */
 .movie, .watchlist-entry { position: relative; display: flex; gap: 20px; scroll-margin: 24px; }
@@ -133,13 +137,13 @@ header .button, header button { min-height: 36px; padding-block: 6px; }
 }
 .movie-poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .movie-body { flex: 1; }
-.movie h2 a, .watchlist-entry h2 a, .movie-action a { text-decoration: none; }
+.movie-title a, .watchlist-entry h2 a, .movie-action a { text-decoration: none; }
 /* the title link covers the whole card so the poster opens the movie page too, the forms stay on top of it */
-.movie h2 a::after, .watchlist-entry h2 a::after { content: ""; position: absolute; inset: 0; }
+.movie-title a::after, .watchlist-entry h2 a::after { content: ""; position: absolute; inset: 0; }
 .movie-action, .watched-form, .remove-form { position: relative; width: fit-content; }
 .year { color: var(--muted); margin-left: 4px; font-weight: 450; font-size: 16px; }
 .plot { font-size: 15px; color: #d4d0cb; margin-top: 8px; max-width: 72ch; }
-.movie-action { margin-top: 16px; }
+.movie-action { display: flex; flex-wrap: wrap; column-gap: 24px; margin-top: 16px; }
 .movie-action a, .movie-action button {
     display: inline-flex;
     align-items: center;
@@ -160,25 +164,67 @@ header .button, header button { min-height: 36px; padding-block: 6px; }
     background: var(--muted);
     mask: url("images/bookmark.png") center / contain no-repeat;
 }
-.movie-action .saved, .movie-action a:hover, .movie-action button:hover { color: var(--accent); }
+/* the bookmark is for saving and the eye is for watched, the filled orange ones show what the movie is now */
+.movie-action .watch::before { mask-image: url("images/eye.png"); }
+.movie-action .saved, .movie-action .watched, .movie-action a:hover, .movie-action button:hover { color: var(--accent); }
 .movie-action a:hover::before, .movie-action button:hover::before { background: var(--accent); }
 .movie-action .saved::before { background: var(--accent); mask-image: url("images/saved.png"); }
+.movie-action .watched::before { background: var(--accent); mask-image: url("images/watched.png"); }
 
-/* discover */
+/* discover, every row scrolls sideways and stops on a poster */
 .featured, .results { margin-top: 16px; }
-.featured:not(.list) {
+.shelf + .shelf { margin-top: 4px; }
+.featured.list .shelf + .shelf { margin-top: 32px; }
+.featured.list .shelf-buttons { display: none; }
+.featured.list .shelf-row { margin-top: 12px; }
+.featured:not(.list) .shelf-row {
+    --shown: 5;
+    --gap: 24px;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 24px;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - (var(--shown) - 1) * var(--gap)) / var(--shown));
+    gap: var(--gap);
+    /* the space around the posters keeps a focus outline or the label under an icon from being cut off */
+    margin: 6px -6px 0;
+    padding: 6px 6px 36px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 6px;
+    scrollbar-width: none;
 }
-.featured:not(.list) .movie { flex-direction: column; gap: 12px; align-self: start; }
+@media (prefers-reduced-motion: no-preference) {
+    .featured:not(.list) .shelf-row { scroll-behavior: smooth; }
+}
+/* the top margin leaves the row's name showing when the page comes back to a card */
+.featured:not(.list) .movie { flex-direction: column; gap: 12px; align-self: start; scroll-snap-align: start; scroll-margin: 88px 0 24px; }
 .featured:not(.list) .movie-poster { width: 100%; }
-.featured:not(.list) h2 { font-size: 17px; }
-.featured:not(.list) .year { display: block; margin-top: 4px; margin-left: 0; font-size: 15px; line-height: 24px; }
-.featured:not(.list) .movie-action { position: absolute; right: -8px; bottom: -8px; margin: 0; }
-.featured:not(.list) .movie-action a, .featured:not(.list) button { width: 36px; }
-.featured:not(.list) button:disabled { color: var(--accent); }
-.featured:not(.list) .plot, .featured:not(.list) .movie-action span { display: none; }
+.featured:not(.list) .movie-title { font-size: 17px; }
+/* the year gets a line tall enough for the two icons beside it to be easy to tap */
+.featured:not(.list) .year { display: block; margin-left: 0; font-size: 15px; line-height: 40px; }
+.featured:not(.list) .movie-action { position: absolute; right: -6px; bottom: 0; flex-wrap: nowrap; column-gap: 0; margin: 0; }
+.featured:not(.list) .movie-action a, .featured:not(.list) .movie-action button { width: 40px; outline-offset: -4px; }
+.featured:not(.list) .movie-action button:disabled { color: var(--accent); }
+.featured:not(.list) .plot { display: none; }
+/* the text is a label that shows under the icons on hover or focus, it lines up with the poster's edge so the row doesn't clip it */
+.featured:not(.list) .movie-action span {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 6px;
+    z-index: 1;
+    padding: 2px 6px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 450;
+    white-space: nowrap;
+    pointer-events: none;
+}
+.featured:not(.list) .movie-action a:hover span, .featured:not(.list) .movie-action a:focus-visible span,
+.featured:not(.list) .movie-action button:hover span, .featured:not(.list) .movie-action button:focus-visible span { display: block; }
 
 /* results and watchlist */
 .results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
@@ -207,6 +253,16 @@ header .button, header button { min-height: 36px; padding-block: 6px; }
 .movie-buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 .movie-status + .movie-buttons { margin-top: 12px; }
 .movie-buttons .primary { padding-inline: 20px; }
+/* the same bookmark and eye as the cards, in the color of the button's text */
+.movie-buttons .save::before, .movie-buttons .watch::before, .movie-buttons .watched::before {
+    content: "";
+    width: 18px;
+    height: 18px;
+    background: currentColor;
+    mask: url("images/bookmark.png") center / contain no-repeat;
+}
+.movie-buttons .watch::before { mask-image: url("images/eye.png"); }
+.movie-buttons .watched::before { mask-image: url("images/watched.png"); }
 .movie-facts {
     display: grid;
     grid-template-columns: max-content 1fr;
@@ -219,7 +275,7 @@ header .button, header button { min-height: 36px; padding-block: 6px; }
 .movie-facts dd { margin: 0; }
 
 @media (max-width: 1000px) {
-    .featured:not(.list) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .featured:not(.list) .shelf-row { --shown: 3; --gap: 20px; }
     .results { grid-template-columns: 1fr; }
     .movie-page .movie-poster { width: 220px; }
 }
@@ -236,11 +292,11 @@ header .button, header button { min-height: 36px; padding-block: 6px; }
     .search-form button { padding-inline: 16px; }
     .search-status { margin-bottom: 20px; }
     h1 { font-size: 21px; }
-    h2 { font-size: 18px; }
+    h2, h3 { font-size: 18px; }
     .year { font-size: 15px; }
     .featured, .results { margin-top: 12px; }
-    .featured:not(.list) { gap: 20px 16px; }
-    .featured:not(.list) h2 { font-size: 16px; }
+    .featured:not(.list) .shelf-row { --gap: 16px; }
+    .featured:not(.list) .movie-title { font-size: 16px; }
     .movie, .watchlist-entry { gap: 12px; }
     .results .movie, .list .movie, .watchlist-entry { padding: 16px 0; }
     .list .movie-poster { width: 30%; }
@@ -258,5 +314,5 @@ header .button, header button { min-height: 36px; padding-block: 6px; }
     .movie-facts { gap: 8px 16px; margin-top: 24px; padding-top: 16px; }
 }
 @media (max-width: 560px) {
-    .featured:not(.list) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .featured:not(.list) .shelf-row { --shown: 2; }
 }

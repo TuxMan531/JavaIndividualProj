@@ -19,28 +19,49 @@
       </c:when>
       <c:when test="${searched}">
         <h1>Results for “<c:out value="${query}"/>”</h1>
+        <c:set var="titleTag" value="h2"/>
         <div class="results">
           <c:forEach var="movie" items="${movies}">
             <%@include file="/WEB-INF/movieCard.jspf"%>
           </c:forEach>
         </div>
       </c:when>
-      <c:when test="${not empty featuredMovies}">
+      <c:when test="${not empty movieRows}">
         <div class="section-header">
-          <h1>Featured movies</h1>
-          <div class="views" role="group" aria-label="Featured movie layout" hidden>
+          <h1>Discover</h1>
+          <div class="views" role="group" aria-label="Movie layout" hidden>
             <button type="button" aria-label="Grid view" title="Grid view" aria-pressed="true"></button>
             <button type="button" aria-label="List view" title="List view" aria-pressed="false"></button>
           </div>
         </div>
+        <c:set var="titleTag" value="h3"/>
         <div class="featured">
-          <c:forEach var="movie" items="${featuredMovies}">
-            <%@include file="/WEB-INF/movieCard.jspf"%>
+          <c:forEach var="movieRow" items="${movieRows}" varStatus="status">
+            <section class="shelf" aria-labelledby="shelf${status.count}">
+              <div class="section-header">
+                <div>
+                  <h2 id="shelf${status.count}"><c:out value="${movieRow.key}"/></h2>
+                  <c:if test="${movieRow.key == hotRow}">
+                    <p>Past ${hotMonths} months &middot; ranked by IMDb votes</p>
+                  </c:if>
+                </div>
+                <%-- script.js shows these, without it the row still scrolls by swipe, trackpad or arrow keys --%>
+                <div class="shelf-buttons" hidden>
+                  <button type="button" aria-label="Previous in <c:out value="${movieRow.key}"/>" title="Previous"></button>
+                  <button type="button" aria-label="Next in <c:out value="${movieRow.key}"/>" title="Next"></button>
+                </div>
+              </div>
+              <div class="shelf-row" role="group" aria-labelledby="shelf${status.count}" tabindex="0">
+                <c:forEach var="movie" items="${movieRow.value}">
+                  <%@include file="/WEB-INF/movieCard.jspf"%>
+                </c:forEach>
+              </div>
+            </section>
           </c:forEach>
         </div>
       </c:when>
       <c:otherwise>
-        <h1>Featured movies are unavailable</h1>
+        <h1>Movies are unavailable right now</h1>
         <p>You can still search by title. Check back in a few minutes.</p>
       </c:otherwise>
     </c:choose>

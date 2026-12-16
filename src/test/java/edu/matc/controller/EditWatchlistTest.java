@@ -128,6 +128,20 @@ class EditWatchlistTest {
         assertTrue(entryDao.getByPropertyEqual("user", moviefan2).isEmpty());
     }
 
+    /** verifies a change from a movie card goes back to that card */
+    @Test
+    void goesBackToCardAfterChange() {
+        assertEquals("tt1160419", editWatchlist.cardImdbId("tt1160419", true));
+    }
+
+    /** verifies a change that didn't work or a made up id goes to the top of the page */
+    @Test
+    void goesToTopOfPageWithoutCard() {
+        assertNull(editWatchlist.cardImdbId("tt1160419", false));
+        assertNull(editWatchlist.cardImdbId("//evil.example", true));
+        assertNull(editWatchlist.cardImdbId(null, true));
+    }
+
     /** verifies an action that isn't setWatched or remove changes nothing */
     @Test
     void ignoresUnknownAction() {

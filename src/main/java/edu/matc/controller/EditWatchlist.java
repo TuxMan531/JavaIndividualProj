@@ -22,7 +22,7 @@ public class EditWatchlist extends HttpServlet {
     private final GenericDao<WatchlistEntry> entryDao = new GenericDao<>(WatchlistEntry.class);
 
     /**
-     * changes the entry in the form and goes back to the watchlist, or to the movie page the change came from
+     * changes the entry in the form and goes back to the watchlist, or to the movie page or movie card the change came from
      * @param req servlet request
      * @param resp servlet response
      * @throws IOException if the redirect can't be sent
@@ -53,7 +53,25 @@ public class EditWatchlist extends HttpServlet {
             resp.sendRedirect(req.getContextPath() + movieUrl);
             return;
         }
+        if ("discover".equals(req.getParameter("page"))) {
+            // changed from a card on discover or in the results, land back on that card
+            String imdbId = cardImdbId(req.getParameter("imdbId"), changed);
+            resp.sendRedirect(req.getContextPath() + Discover.moviePage(req, imdbId));
+            return;
+        }
         resp.sendRedirect(req.getContextPath() + "/watchlist");
+    }
+
+    /**
+     * @param imdbId the imdb id the card sent with the form
+     * @param changed true if the entry was changed
+     * @return the card to go back to, or null for the top of the page when the id is made up or there is a message to read
+     */
+    String cardImdbId(String imdbId, boolean changed) {
+        if (!changed || !SaveMovie.isImdbId(imdbId)) {
+            return null;
+        }
+        return imdbId;
     }
 
     /**

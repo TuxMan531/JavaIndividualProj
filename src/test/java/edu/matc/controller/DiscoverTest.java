@@ -139,10 +139,10 @@ class DiscoverTest {
     /** verifies only a real https link is used as a poster */
     @Test
     void cleansPoster() {
-        assertEquals(POSTER, discover.cleanPoster(POSTER));
-        assertNull(discover.cleanPoster("N/A"));
-        assertNull(discover.cleanPoster(null));
-        assertNull(discover.cleanPoster("javascript:alert(1)"));
+        assertEquals(POSTER, Discover.cleanPoster(POSTER));
+        assertNull(Discover.cleanPoster("N/A"));
+        assertNull(Discover.cleanPoster(null));
+        assertNull(Discover.cleanPoster("javascript:alert(1)"));
     }
 
     /** verifies the two answers omdb gives for a search without movies get their own message */

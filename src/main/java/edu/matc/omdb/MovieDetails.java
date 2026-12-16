@@ -28,6 +28,9 @@ public class MovieDetails extends SearchItem {
     @JsonProperty("imdbRating")
     private String imdbRating; // out of 10, omdb sends N/A for anything it doesn't have
 
+    @JsonProperty("imdbVotes")
+    private String imdbVotes; // the count has commas in it, like 1,234,567
+
     @JsonProperty("Response")
     private String response;
 
@@ -99,6 +102,16 @@ public class MovieDetails extends SearchItem {
     /** @param imdbRating the imdb rating out of 10 */
     public void setImdbRating(String imdbRating) {
         this.imdbRating = imdbRating;
+    }
+
+    /** @return how many imdb users voted on the rating, as text */
+    public String getImdbVotes() {
+        return imdbVotes;
+    }
+
+    /** @param imdbVotes how many imdb users voted on the rating, as text */
+    public void setImdbVotes(String imdbVotes) {
+        this.imdbVotes = imdbVotes;
     }
 
     /** @return True if omdb found the movie */
