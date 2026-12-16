@@ -24,7 +24,8 @@
     <div class="movie-action">
       <c:choose>
         <c:when test="${not empty savedEntry}">
-          <a class="saved" href="watchlist" aria-label="Saved to watchlist, <c:out value="${movieName}"/>">
+          <%-- a watched movie is in the watched view of the watchlist, not in saved --%>
+          <a class="saved" href="${savedEntry.watched ? 'watchlist?view=watched' : 'watchlist'}" aria-label="Saved to watchlist, <c:out value="${movieName}"/>">
             <span>Saved to watchlist</span>
           </a>
           <form class="save-form" action="editWatchlist" method="post">

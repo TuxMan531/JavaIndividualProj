@@ -65,8 +65,11 @@ public class ViewMovie extends HttpServlet {
 
         // the back link only ever goes to the watchlist or discover, never to a url from the request
         if ("watchlist".equals(req.getParameter("from"))) {
+            // back to the saved or watched view the movie was opened from
+            String view = ViewWatchlist.cleanView(req.getParameter("view"));
             req.setAttribute("from", "watchlist");
-            req.setAttribute("backUrl", req.getContextPath() + "/watchlist");
+            req.setAttribute("view", view);
+            req.setAttribute("backUrl", req.getContextPath() + ViewWatchlist.watchlistUrl(view));
         } else {
             req.setAttribute("backUrl", req.getContextPath() + Discover.moviePage(req, imdbId));
         }
@@ -84,9 +87,10 @@ public class ViewMovie extends HttpServlet {
      * @param imdbId the imdb id, already checked with isImdbId
      * @param query the search the movie was found with, null when there wasn't one
      * @param from watchlist when the movie was opened from the watchlist
+     * @param view watched when it was opened from the watched view, only used with from
      * @return the url to link or redirect to
      */
-    static String movieUrl(String imdbId, String query, String from) {
+    static String movieUrl(String imdbId, String query, String from, String view) {
         String url = "/movie?id=" + imdbId;
         String search = cleanQuery(query);
         if (!search.isEmpty()) {
@@ -94,6 +98,9 @@ public class ViewMovie extends HttpServlet {
         }
         if ("watchlist".equals(from)) {
             url += "&from=watchlist";
+            if (ViewWatchlist.WATCHED.equals(view)) {
+                url += "&view=watched";
+            }
         }
         return url;
     }
@@ -108,7 +115,7 @@ public class ViewMovie extends HttpServlet {
         if (!"movie".equals(req.getParameter("page")) || !SaveMovie.isImdbId(imdbId)) {
             return null;
         }
-        return movieUrl(imdbId, req.getParameter("q"), req.getParameter("from"));
+        return movieUrl(imdbId, req.getParameter("q"), req.getParameter("from"), req.getParameter("view"));
     }
 
     /**

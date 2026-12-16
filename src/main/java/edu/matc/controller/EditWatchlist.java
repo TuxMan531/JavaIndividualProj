@@ -22,7 +22,7 @@ public class EditWatchlist extends HttpServlet {
     private final GenericDao<WatchlistEntry> entryDao = new GenericDao<>(WatchlistEntry.class);
 
     /**
-     * changes the entry in the form and goes back to the watchlist, or to the movie page or movie card the change came from
+     * changes the entry in the form and goes back to the watchlist view, movie page or movie card the change came from
      * @param req servlet request
      * @param resp servlet response
      * @throws IOException if the redirect can't be sent
@@ -59,7 +59,8 @@ public class EditWatchlist extends HttpServlet {
             resp.sendRedirect(req.getContextPath() + Discover.moviePage(req, imdbId));
             return;
         }
-        resp.sendRedirect(req.getContextPath() + "/watchlist");
+        // changed on the watchlist, stay on the saved or watched view the form was in
+        resp.sendRedirect(req.getContextPath() + ViewWatchlist.watchlistUrl(req.getParameter("view")));
     }
 
     /**

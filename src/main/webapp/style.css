@@ -232,6 +232,13 @@ header .button, header button { min-height: 36px; padding-block: 6px; }
 .results .movie-poster { width: 30%; max-width: 152px; }
 .results .movie-body { display: flex; flex-direction: column; }
 .results .movie-action { margin-top: auto; padding-top: 8px; }
+
+/* saved and watched */
+.watchlist-views { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.watchlist-views span { color: var(--muted); font-weight: 450; }
+.watchlist-views [aria-current] { background: var(--accent); border-color: var(--accent); color: var(--background); font-weight: 650; }
+.watchlist-views [aria-current]:hover { background: #ff906e; border-color: #ff906e; }
+.watchlist-views [aria-current] span { color: inherit; }
 .watchlist-entries { list-style: none; padding: 0; margin: 20px 0 0; }
 .watchlist-entry { align-items: center; }
 .watchlist-entry .movie-poster { width: 80px; }
@@ -302,6 +309,7 @@ header .button, header button { min-height: 36px; padding-block: 6px; }
     .list .movie-poster { width: 30%; }
     .plot { font-size: 14px; }
     .movie-action { margin-top: 8px; }
+    .watchlist-views .button { flex: 1; }
     .watchlist-entry .movie-poster { width: 64px; }
     .remove-button { padding-inline: 12px; font-size: 14px; }
     .back { margin-bottom: 16px; }

@@ -102,29 +102,47 @@ class ViewMovieTest {
     /** verifies a movie opened from discover only has its id in the url */
     @Test
     void buildsMovieUrl() {
-        assertEquals("/movie?id=tt0087182", ViewMovie.movieUrl("tt0087182", null, null));
-        assertEquals("/movie?id=tt0087182", ViewMovie.movieUrl("tt0087182", "   ", ""));
+        assertEquals("/movie?id=tt0087182", ViewMovie.movieUrl("tt0087182", null, null, null));
+        assertEquals("/movie?id=tt0087182", ViewMovie.movieUrl("tt0087182", "   ", "", ""));
     }
 
     /** verifies the search stays in the url so the back link can return to the results */
     @Test
     void keepsSearchInMovieUrl() {
-        assertEquals("/movie?id=tt0087182&q=Dune", ViewMovie.movieUrl("tt0087182", " Dune ", null));
+        assertEquals("/movie?id=tt0087182&q=Dune", ViewMovie.movieUrl("tt0087182", " Dune ", null, null));
         assertEquals("/movie?id=tt15239678&q=Dune%3A+Part+Two%26x%3D1",
-                ViewMovie.movieUrl("tt15239678", "Dune: Part Two&x=1", null));
+                ViewMovie.movieUrl("tt15239678", "Dune: Part Two&x=1", null, null));
     }
 
     /** verifies a movie opened from the watchlist goes back to the watchlist */
     @Test
     void keepsWatchlistInMovieUrl() {
-        assertEquals("/movie?id=tt0133093&from=watchlist", ViewMovie.movieUrl("tt0133093", null, "watchlist"));
+        assertEquals("/movie?id=tt0133093&from=watchlist", ViewMovie.movieUrl("tt0133093", null, "watchlist", null));
+    }
+
+    /** verifies a movie opened from the watched view goes back to that view, and saved doesn't need to be in the url */
+    @Test
+    void keepsWatchedViewInMovieUrl() {
+        assertEquals("/movie?id=tt0133093&from=watchlist&view=watched",
+                ViewMovie.movieUrl("tt0133093", null, "watchlist", "watched"));
+        assertEquals("/movie?id=tt1160419&from=watchlist", ViewMovie.movieUrl("tt1160419", null, "watchlist", "saved"));
+    }
+
+    /** verifies a view that isn't watched is left out, and so is a view on a movie that wasn't opened from the watchlist */
+    @Test
+    void leavesOutUnknownView() {
+        assertEquals("/movie?id=tt0133093&from=watchlist",
+                ViewMovie.movieUrl("tt0133093", null, "watchlist", "https://example.com"));
+        assertEquals("/movie?id=tt0133093&from=watchlist",
+                ViewMovie.movieUrl("tt0133093", null, "watchlist", "watched&from=x"));
+        assertEquals("/movie?id=tt0133093", ViewMovie.movieUrl("tt0133093", null, null, "watched"));
     }
 
     /** verifies from can't be used to send someone to another page or site */
     @Test
     void leavesOutUnknownFrom() {
-        assertEquals("/movie?id=tt0133093", ViewMovie.movieUrl("tt0133093", null, "https://example.com"));
-        assertEquals("/movie?id=tt0133093", ViewMovie.movieUrl("tt0133093", null, "/logOut"));
+        assertEquals("/movie?id=tt0133093", ViewMovie.movieUrl("tt0133093", null, "https://example.com", null));
+        assertEquals("/movie?id=tt0133093", ViewMovie.movieUrl("tt0133093", null, "/logOut", null));
     }
 
     /** verifies a search that is too long to run isn't carried along */
@@ -134,7 +152,7 @@ class ViewMovieTest {
         assertEquals("", ViewMovie.cleanQuery(longQuery));
         assertEquals("", ViewMovie.cleanQuery(null));
         assertEquals("Dune", ViewMovie.cleanQuery(" Dune "));
-        assertEquals("/movie?id=tt0087182", ViewMovie.movieUrl("tt0087182", longQuery, null));
+        assertEquals("/movie?id=tt0087182", ViewMovie.movieUrl("tt0087182", longQuery, null, null));
     }
 
     /**

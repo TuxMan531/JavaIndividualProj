@@ -3,3 +3,4 @@
 <input type="hidden" name="imdbId" value="<c:out value="${movie.imdbID}"/>">
 <input type="hidden" name="q" value="<c:out value="${query}"/>">
 <input type="hidden" name="from" value="<c:out value="${from}"/>">
+<input type="hidden" name="view" value="<c:out value="${view}"/>">

@@ -79,6 +79,7 @@
                   <c:param name="imdbId" value="${movie.imdbID}"/>
                   <c:param name="q" value="${query}"/>
                   <c:param name="from" value="${from}"/>
+                  <c:param name="view" value="${view}"/>
                 </c:url>
                 <div class="movie-buttons">
                   <a class="button primary save" href="<c:out value="${login}"/>">Sign in to save</a>

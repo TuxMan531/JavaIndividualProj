@@ -19,12 +19,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** gets the signed in user's watchlist entries out of the database and sends them to the watchlist page */
+/** gets the signed in user's watchlist entries out of the database and sends the saved or the watched ones to the watchlist page */
 @WebServlet(
         urlPatterns = {"/watchlist"}
 )
 
 public class ViewWatchlist extends HttpServlet {
+    static final String SAVED = "saved";
+    static final String WATCHED = "watched";
+
     private final GenericDao<WatchlistEntry> entryDao = new GenericDao<>(WatchlistEntry.class);
 
     private OmdbDao omdbDao;
@@ -43,8 +46,19 @@ public class ViewWatchlist extends HttpServlet {
             return;
         }
 
-        List<WatchlistEntry> entries = entryDao.getByPropertyEqual("user", user);
+        String view = cleanView(req.getParameter("view"));
+        List<WatchlistEntry> allEntries = getEntries(user);
+        List<WatchlistEntry> entries = getViewEntries(allEntries, view);
+
+        // a movie is in one list or the other
+        int savedCount = entries.size();
+        if (WATCHED.equals(view)) {
+            savedCount = allEntries.size() - entries.size();
+        }
+        req.setAttribute("view", view);
         req.setAttribute("entries", entries);
+        req.setAttribute("savedCount", savedCount);
+        req.setAttribute("watchedCount", allEntries.size() - savedCount);
         loadPosters(entries, req.getSession());
         resp.setHeader("Cache-Control", "no-store");
 
@@ -53,8 +67,55 @@ public class ViewWatchlist extends HttpServlet {
     }
 
     /**
+     * @param view the view parameter from the url or a form
+     * @return watched for the watched view, saved for anything else
+     */
+    static String cleanView(String view) {
+        if (WATCHED.equals(view)) {
+            return WATCHED;
+        }
+        return SAVED;
+    }
+
+    /**
+     * the url is always one of these two, nothing from the request gets put in it
+     * @param view the view to open, anything that isn't watched opens saved
+     * @return the watchlist url for that view
+     */
+    static String watchlistUrl(String view) {
+        if (WATCHED.equals(view)) {
+            return "/watchlist?view=watched";
+        }
+        return "/watchlist";
+    }
+
+    /**
+     * @param user the signed in user
+     * @return every entry on that user's watchlist, saved and watched
+     */
+    List<WatchlistEntry> getEntries(User user) {
+        return entryDao.getByPropertyEqual("user", user);
+    }
+
+    /**
+     * @param entries the user's whole watchlist
+     * @param view saved or watched
+     * @return the watched entries for the watched view, the ones not watched yet for saved
+     */
+    List<WatchlistEntry> getViewEntries(List<WatchlistEntry> entries, String view) {
+        boolean watched = WATCHED.equals(view);
+        List<WatchlistEntry> viewEntries = new ArrayList<>();
+        for (WatchlistEntry entry : entries) {
+            if (entry.isWatched() == watched) {
+                viewEntries.add(entry);
+            }
+        }
+        return viewEntries;
+    }
+
+    /**
      * only look up posters we haven't seen since signing in
-     * @param entries the user's list
+     * @param entries the entries in the view that is showing
      * @param session the current login
      */
     private void loadPosters(List<WatchlistEntry> entries, HttpSession session) {

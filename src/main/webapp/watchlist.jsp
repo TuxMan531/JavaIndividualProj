@@ -7,16 +7,25 @@
 <body>
   <%@include file="/WEB-INF/navigation.jspf"%>
   <main class="wrap watchlist">
-    <div class="section-header">
-      <h1>Watchlist</h1>
-      <c:if test="${not empty entries}">
-        <p>${entries.size()} ${entries.size() == 1 ? 'movie' : 'movies'}</p>
-      </c:if>
+    <h1>Watchlist</h1>
+    <div class="watchlist-views" role="group" aria-label="Watchlist views">
+      <a class="button" href="watchlist" ${view == 'saved' ? 'aria-current="page"' : ''}>Saved <span>${savedCount}</span></a>
+      <a class="button" href="watchlist?view=watched" ${view == 'watched' ? 'aria-current="page"' : ''}>Watched <span>${watchedCount}</span></a>
     </div>
     <c:choose>
       <c:when test="${empty entries}">
         <div class="empty-state">
-          <p class="empty-message">Your watchlist is empty.</p>
+          <c:choose>
+            <c:when test="${view == 'watched'}">
+              <p class="empty-message">Movies you mark as watched will appear here.</p>
+            </c:when>
+            <c:when test="${watchedCount > 0}">
+              <p class="empty-message">You’ve watched everything you saved.</p>
+            </c:when>
+            <c:otherwise>
+              <p class="empty-message">Your watchlist is empty.</p>
+            </c:otherwise>
+          </c:choose>
           <a class="button" href="index.html">Browse movies</a>
         </div>
       </c:when>
@@ -31,11 +40,15 @@
                 <c:url var="movieUrl" value="/movie">
                   <c:param name="id" value="${entry.movie.imdbId}"/>
                   <c:param name="from" value="watchlist"/>
+                  <c:if test="${view == 'watched'}">
+                    <c:param name="view" value="watched"/>
+                  </c:if>
                 </c:url>
                 <h2><a href="<c:out value="${movieUrl}"/>"><c:out value="${entry.movie.title}"/></a> <span class="year">${entry.movie.releaseYear}</span></h2>
-                <%-- the box shows what is saved, script.js sends the form as soon as it changes --%>
+                <%-- script.js submits the form when the box changes --%>
                 <form class="watched-form" action="editWatchlist" method="post">
                   <%@include file="/WEB-INF/formToken.jspf"%>
+                  <input type="hidden" name="view" value="${view}">
                   <input type="hidden" name="entryId" value="${entry.id}">
                   <input type="hidden" name="action" value="setWatched">
                   <label class="watched-label">
@@ -47,6 +60,7 @@
               </div>
               <form class="remove-form" action="editWatchlist" method="post">
                 <%@include file="/WEB-INF/formToken.jspf"%>
+                <input type="hidden" name="view" value="${view}">
                 <input type="hidden" name="entryId" value="${entry.id}">
                 <input type="hidden" name="action" value="remove">
                 <button class="remove-button" aria-label="Remove <c:out value="${entry.movie.title}"/> (${entry.movie.releaseYear})">Remove</button>

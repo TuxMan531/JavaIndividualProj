@@ -12,7 +12,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** tests how the watchlist page matches posters to the user's movies, w made up omdb details */
+/** tests how the watchlist page matches posters to the user's movies and picks its view, w made up omdb details */
 class ViewWatchlistTest {
 
     static final String POSTER = "https://m.media-amazon.com/images/M/poster.jpg";
@@ -58,6 +58,32 @@ class ViewWatchlistTest {
         details.put("tt0133093", makeDetails("javascript:alert(1)"));
 
         assertTrue(viewWatchlist.getPosters(details).isEmpty());
+    }
+
+    /** verifies only watched opens the watched view, a missing or made up view opens saved */
+    @Test
+    void opensSavedForUnknownView() {
+        assertEquals("watched", ViewWatchlist.cleanView("watched"));
+        assertEquals("saved", ViewWatchlist.cleanView("saved"));
+        assertEquals("saved", ViewWatchlist.cleanView(null));
+        assertEquals("saved", ViewWatchlist.cleanView(""));
+        assertEquals("saved", ViewWatchlist.cleanView("WATCHED"));
+        assertEquals("saved", ViewWatchlist.cleanView("all"));
+    }
+
+    /** verifies a change goes back to the view it was made in */
+    @Test
+    void buildsWatchlistUrlForView() {
+        assertEquals("/watchlist", ViewWatchlist.watchlistUrl("saved"));
+        assertEquals("/watchlist?view=watched", ViewWatchlist.watchlistUrl("watched"));
+    }
+
+    /** verifies view can't be used to send someone to another page or site */
+    @Test
+    void leavesUnknownViewOutOfWatchlistUrl() {
+        assertEquals("/watchlist", ViewWatchlist.watchlistUrl(null));
+        assertEquals("/watchlist", ViewWatchlist.watchlistUrl("//evil.example"));
+        assertEquals("/watchlist", ViewWatchlist.watchlistUrl("watched&next=/logOut"));
     }
 
     /**
