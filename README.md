@@ -2,6 +2,8 @@
 
 [Try Movie Hunter](https://movie-hunter-env.eba-37bky3q9.us-east-2.elasticbeanstalk.com/) · [JavaDoc](https://tuxman531.github.io/JavaIndividualProj/javadoc/)
 
+Movie Hunter Walkthrough here: https://youtu.be/Q5BzJOTdSQg?si=kGln2JTi9ojtoiLo
+
 To browse the JavaDoc locally, open `docs/javadoc/index.html` in a browser.
 
 ## Problem statement
